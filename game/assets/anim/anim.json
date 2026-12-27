@@ -1,0 +1,289 @@
+{
+ "version": 1,
+ "frame": [
+  1920,
+  1080
+ ],
+ "channels": {
+  "l_hand": {
+   "rect": [
+    768,
+    260,
+    110,
+    96
+   ],
+   "count": 11,
+   "rest": 0,
+   "grid": [
+    11,
+    1
+   ],
+   "sheets": {
+    "patient_clothed": "l_hand_patient_clothed.webp",
+    "patient_exposed": "l_hand_patient_exposed.webp"
+   },
+   "clips": {
+    "twitch": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10
+    ]
+   },
+   "note": "Small finger twitch of the injured arm; play back at once or hold up to 0.3 s."
+  },
+  "r_hand": {
+   "rect": [
+    762,
+    650,
+    136,
+    136
+   ],
+   "count": 17,
+   "rest": 0,
+   "grid": [
+    17,
+    1
+   ],
+   "sheets": {
+    "patient_clothed": "r_hand_patient_clothed.webp",
+    "patient_exposed": "r_hand_patient_exposed.webp",
+    "ov_monitoring": "r_hand_ov_monitoring.webp"
+   },
+   "clips": {
+    "flex": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16
+    ]
+   },
+   "note": "Fingers close loosely around nothing, wrist flexes. Hold 0.2-0.8 s."
+  },
+  "breath": {
+   "rect": [
+    548,
+    366,
+    250,
+    236
+   ],
+   "count": 12,
+   "rest": 0,
+   "grid": [
+    12,
+    1
+   ],
+   "sheets": {
+    "patient_clothed": "breath_patient_clothed.webp",
+    "patient_exposed": "breath_patient_exposed.webp",
+    "ov_ecg_leads": "breath_ov_ecg_leads.webp",
+    "ov_blanket": "breath_ov_blanket.webp",
+    "ov_o2_mask": "breath_ov_o2_mask.webp",
+    "ov_wound_bleeding": "breath_ov_wound_bleeding.webp",
+    "ov_wound_controlled": "breath_ov_wound_controlled.webp",
+    "ov_tourniquet": "breath_ov_tourniquet.webp"
+   },
+   "clips": {
+    "inhale": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ]
+   },
+   "note": "0 = end of expiration, 11 = end of a deep inspiration. Shallow breaths use the first part only."
+  },
+  "head": {
+   "rect": [
+    340,
+    392,
+    208,
+    214
+   ],
+   "count": 51,
+   "rest": 24,
+   "grid": [
+    19,
+    3
+   ],
+   "poses": 17,
+   "lids": 3,
+   "restPose": 8,
+   "angles": [
+    -20.0,
+    -17.5,
+    -15.0,
+    -12.5,
+    -10.0,
+    -7.5,
+    -5.0,
+    -2.5,
+    0.0,
+    2.5,
+    5.0,
+    7.5,
+    10.0,
+    12.5,
+    15.0,
+    17.5,
+    20.0
+   ],
+   "sheets": {
+    "patient_clothed": "head_patient_clothed.webp",
+    "patient_exposed": "head_patient_exposed.webp",
+    "ov_o2_mask": "head_ov_o2_mask.webp"
+   },
+   "clips": {},
+   "note": "Negative angles turn the face toward the camera (his right), positive toward his left. For an unresponsive child hold pose 0-2 or 14-16 with lid 2."
+  },
+  "legs": {
+   "rect": [
+    798,
+    332,
+    502,
+    290
+   ],
+   "count": 37,
+   "rest": 0,
+   "grid": [
+    8,
+    5
+   ],
+   "sheets": {
+    "patient_clothed": "legs_patient_clothed.webp",
+    "patient_exposed": "legs_patient_exposed.webp"
+   },
+   "clips": {
+    "l_knee": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24
+    ],
+    "feet": [
+     0,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35,
+     36
+    ],
+    "pain": [
+     0,
+     3,
+     6,
+     9,
+     11,
+     13,
+     14,
+     15,
+     16
+    ]
+   },
+   "blockedBy": [
+    "ov_blanket"
+   ],
+   "note": "l_knee: slow spontaneous knee draw-up, hold 0.5-2 s before playing it back. feet: ankle and toe movement. pain: same knee, about three times faster and not as far, for a quick withdrawal to a painful stimulus (hold only 0.1-0.3 s)."
+  },
+  "r_arm": {
+   "rect": [
+    640,
+    603,
+    262,
+    184
+   ],
+   "count": 15,
+   "rest": 0,
+   "grid": [
+    15,
+    1
+   ],
+   "sheets": {
+    "patient_clothed": "r_arm_patient_clothed.webp",
+    "patient_exposed": "r_arm_patient_exposed.webp",
+    "ov_iv_right": "r_arm_ov_iv_right.webp",
+    "ov_fluid_blood": "r_arm_ov_fluid_blood.webp",
+    "ov_monitoring": "r_arm_ov_monitoring.webp"
+   },
+   "clips": {
+    "lift": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14
+    ]
+   },
+   "blockedBy": [
+    "ov_blanket"
+   ],
+   "note": "Forearm lifts a few centimetres off the sheet, hand half closes. Hold 0.3-1 s."
+  }
+ }
+}

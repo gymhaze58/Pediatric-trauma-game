@@ -1,0 +1,1008 @@
+{
+ "frame": [
+  1920,
+  1080
+ ],
+ "layers": {
+  "patient_clothed.png": {
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 1080,
+   "z": 10
+  },
+  "patient_exposed.png": {
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 1080,
+   "z": 10
+  },
+  "ov_head_blood_1.png": {
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 1080,
+   "z": 14
+  },
+  "ov_head_blood_2.png": {
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 1080,
+   "z": 15
+  },
+  "ov_monitoring.png": {
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 1080,
+   "z": 20
+  },
+  "ov_iv_right.png": {
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 1080,
+   "z": 22
+  },
+  "ov_collar.png": {
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 1080,
+   "z": 25
+  },
+  "ov_head_dressing.png": {
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 1080,
+   "z": 28
+  },
+  "ov_ecg_leads.png": {
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 1080,
+   "z": 30
+  },
+  "ov_blanket.png": {
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 1080,
+   "z": 40
+  },
+  "ov_o2_mask.png": {
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 1080,
+   "z": 45
+  },
+  "ov_ett.png": {
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 1080,
+   "z": 46
+  },
+  "ov_bvm.png": {
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 1080,
+   "z": 47
+  },
+  "ov_inline_hands.png": {
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 1080,
+   "z": 49
+  },
+  "ov_fluid_saline.png": {
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 1080,
+   "z": 52
+  }
+ },
+ "insets": {
+  "closeup_face": {
+   "file": "closeup_face.jpg",
+   "w": 960,
+   "h": 640
+  },
+  "closeup_pupils": {
+   "file": "closeup_pupils.jpg",
+   "w": 960,
+   "h": 640
+  },
+  "closeup_pupils_fixed": {
+   "file": "closeup_pupils_fixed.jpg",
+   "w": 960,
+   "h": 640
+  },
+  "closeup_mouth": {
+   "file": "closeup_mouth.jpg",
+   "w": 960,
+   "h": 640
+  },
+  "closeup_ear": {
+   "file": "closeup_ear.jpg",
+   "w": 960,
+   "h": 640
+  },
+  "closeup_chest": {
+   "file": "closeup_chest.jpg",
+   "w": 960,
+   "h": 640
+  },
+  "closeup_abdomen": {
+   "file": "closeup_abdomen.jpg",
+   "w": 960,
+   "h": 640
+  },
+  "closeup_scalp_wound": {
+   "file": "closeup_scalp_wound.jpg",
+   "w": 960,
+   "h": 640
+  },
+  "closeup_scalp_stapled": {
+   "file": "closeup_scalp_stapled.jpg",
+   "w": 960,
+   "h": 640
+  },
+  "logroll": {
+   "file": "logroll.jpg",
+   "w": 960,
+   "h": 640
+  }
+ },
+ "hotspots": {
+  "head": [
+   [
+    397,
+    454
+   ],
+   [
+    394,
+    465
+   ],
+   [
+    395,
+    500
+   ],
+   [
+    404,
+    519
+   ],
+   [
+    422,
+    534
+   ],
+   [
+    444,
+    540
+   ],
+   [
+    484,
+    542
+   ],
+   [
+    491,
+    539
+   ],
+   [
+    497,
+    529
+   ],
+   [
+    512,
+    521
+   ],
+   [
+    513,
+    518
+   ],
+   [
+    528,
+    514
+   ],
+   [
+    527,
+    468
+   ],
+   [
+    531,
+    466
+   ],
+   [
+    531,
+    454
+   ],
+   [
+    519,
+    440
+   ],
+   [
+    510,
+    435
+   ],
+   [
+    484,
+    428
+   ],
+   [
+    437,
+    425
+   ],
+   [
+    411,
+    437
+   ]
+  ],
+  "neck": [
+   [
+    557,
+    442
+   ],
+   [
+    551,
+    444
+   ],
+   [
+    541,
+    455
+   ],
+   [
+    536,
+    457
+   ],
+   [
+    525,
+    457
+   ],
+   [
+    520,
+    452
+   ],
+   [
+    517,
+    452
+   ],
+   [
+    515,
+    455
+   ],
+   [
+    505,
+    456
+   ],
+   [
+    506,
+    508
+   ],
+   [
+    501,
+    513
+   ],
+   [
+    502,
+    517
+   ],
+   [
+    518,
+    513
+   ],
+   [
+    533,
+    515
+   ],
+   [
+    552,
+    535
+   ],
+   [
+    557,
+    534
+   ],
+   [
+    560,
+    510
+   ],
+   [
+    561,
+    468
+   ],
+   [
+    560,
+    462
+   ],
+   [
+    556,
+    459
+   ]
+  ],
+  "chest": [
+   [
+    604,
+    384
+   ],
+   [
+    587,
+    389
+   ],
+   [
+    575,
+    399
+   ],
+   [
+    546,
+    450
+   ],
+   [
+    550,
+    461
+   ],
+   [
+    549,
+    513
+   ],
+   [
+    543,
+    519
+   ],
+   [
+    543,
+    526
+   ],
+   [
+    568,
+    575
+   ],
+   [
+    584,
+    590
+   ],
+   [
+    608,
+    563
+   ],
+   [
+    631,
+    564
+   ],
+   [
+    637,
+    556
+   ],
+   [
+    679,
+    551
+   ],
+   [
+    684,
+    536
+   ],
+   [
+    685,
+    450
+   ],
+   [
+    682,
+    413
+   ],
+   [
+    634,
+    407
+   ]
+  ],
+  "abdomen": [
+   [
+    674,
+    413
+   ],
+   [
+    671,
+    526
+   ],
+   [
+    675,
+    551
+   ],
+   [
+    706,
+    545
+   ],
+   [
+    724,
+    544
+   ],
+   [
+    796,
+    557
+   ],
+   [
+    796,
+    414
+   ],
+   [
+    713,
+    416
+   ]
+  ],
+  "pelvis": [
+   [
+    786,
+    410
+   ],
+   [
+    788,
+    430
+   ],
+   [
+    786,
+    455
+   ],
+   [
+    787,
+    511
+   ],
+   [
+    785,
+    523
+   ],
+   [
+    787,
+    560
+   ],
+   [
+    799,
+    566
+   ],
+   [
+    815,
+    567
+   ],
+   [
+    843,
+    576
+   ],
+   [
+    862,
+    577
+   ],
+   [
+    874,
+    581
+   ],
+   [
+    874,
+    403
+   ],
+   [
+    836,
+    408
+   ]
+  ],
+  "l_upper_arm": [
+   [
+    697,
+    363
+   ],
+   [
+    690,
+    356
+   ],
+   [
+    683,
+    354
+   ],
+   [
+    634,
+    379
+   ],
+   [
+    596,
+    385
+   ],
+   [
+    591,
+    395
+   ],
+   [
+    594,
+    415
+   ],
+   [
+    608,
+    440
+   ],
+   [
+    614,
+    440
+   ],
+   [
+    624,
+    433
+   ],
+   [
+    675,
+    410
+   ],
+   [
+    685,
+    403
+   ],
+   [
+    693,
+    392
+   ],
+   [
+    699,
+    391
+   ],
+   [
+    703,
+    386
+   ],
+   [
+    703,
+    374
+   ]
+  ],
+  "l_forearm_hand": [
+   [
+    861,
+    315
+   ],
+   [
+    852,
+    311
+   ],
+   [
+    850,
+    298
+   ],
+   [
+    846,
+    298
+   ],
+   [
+    838,
+    310
+   ],
+   [
+    829,
+    312
+   ],
+   [
+    829,
+    297
+   ],
+   [
+    823,
+    296
+   ],
+   [
+    794,
+    340
+   ],
+   [
+    746,
+    349
+   ],
+   [
+    683,
+    354
+   ],
+   [
+    678,
+    365
+   ],
+   [
+    691,
+    390
+   ],
+   [
+    699,
+    391
+   ],
+   [
+    851,
+    352
+   ],
+   [
+    861,
+    337
+   ]
+  ],
+  "r_upper_arm": [
+   [
+    621,
+    539
+   ],
+   [
+    616,
+    542
+   ],
+   [
+    604,
+    559
+   ],
+   [
+    593,
+    569
+   ],
+   [
+    582,
+    589
+   ],
+   [
+    616,
+    605
+   ],
+   [
+    662,
+    649
+   ],
+   [
+    672,
+    654
+   ],
+   [
+    677,
+    645
+   ],
+   [
+    693,
+    627
+   ],
+   [
+    695,
+    621
+   ],
+   [
+    687,
+    616
+   ],
+   [
+    683,
+    605
+   ],
+   [
+    672,
+    592
+   ],
+   [
+    632,
+    559
+   ],
+   [
+    631,
+    546
+   ],
+   [
+    627,
+    541
+   ]
+  ],
+  "r_forearm_hand": [
+   [
+    667,
+    650
+   ],
+   [
+    667,
+    653
+   ],
+   [
+    677,
+    658
+   ],
+   [
+    747,
+    668
+   ],
+   [
+    791,
+    679
+   ],
+   [
+    815,
+    725
+   ],
+   [
+    822,
+    723
+   ],
+   [
+    821,
+    705
+   ],
+   [
+    830,
+    706
+   ],
+   [
+    841,
+    721
+   ],
+   [
+    848,
+    724
+   ],
+   [
+    850,
+    710
+   ],
+   [
+    857,
+    709
+   ],
+   [
+    859,
+    704
+   ],
+   [
+    858,
+    682
+   ],
+   [
+    852,
+    677
+   ],
+   [
+    850,
+    667
+   ],
+   [
+    792,
+    653
+   ],
+   [
+    729,
+    630
+   ],
+   [
+    691,
+    621
+   ]
+  ],
+  "l_leg": [
+   [
+    1250,
+    399
+   ],
+   [
+    1245,
+    388
+   ],
+   [
+    1234,
+    388
+   ],
+   [
+    1210,
+    400
+   ],
+   [
+    1190,
+    403
+   ],
+   [
+    1073,
+    398
+   ],
+   [
+    991,
+    408
+   ],
+   [
+    925,
+    400
+   ],
+   [
+    868,
+    403
+   ],
+   [
+    866,
+    498
+   ],
+   [
+    968,
+    484
+   ],
+   [
+    979,
+    476
+   ],
+   [
+    983,
+    462
+   ],
+   [
+    1007,
+    456
+   ],
+   [
+    1069,
+    453
+   ],
+   [
+    1161,
+    433
+   ],
+   [
+    1206,
+    439
+   ],
+   [
+    1215,
+    432
+   ],
+   [
+    1236,
+    433
+   ],
+   [
+    1251,
+    422
+   ]
+  ],
+  "r_leg": [
+   [
+    866,
+    487
+   ],
+   [
+    866,
+    579
+   ],
+   [
+    919,
+    596
+   ],
+   [
+    963,
+    599
+   ],
+   [
+    984,
+    589
+   ],
+   [
+    1027,
+    605
+   ],
+   [
+    1059,
+    609
+   ],
+   [
+    1169,
+    599
+   ],
+   [
+    1215,
+    604
+   ],
+   [
+    1250,
+    575
+   ],
+   [
+    1260,
+    552
+   ],
+   [
+    1259,
+    520
+   ],
+   [
+    1254,
+    516
+   ],
+   [
+    1233,
+    528
+   ],
+   [
+    1208,
+    552
+   ],
+   [
+    1174,
+    565
+   ],
+   [
+    1026,
+    549
+   ],
+   [
+    991,
+    533
+   ],
+   [
+    985,
+    524
+   ],
+   [
+    969,
+    516
+   ]
+  ]
+ },
+ "anchors": {
+  "face": [
+   494,
+   454
+  ],
+  "mouth": [
+   499,
+   460
+  ],
+  "r_antecubital": [
+   676,
+   621
+  ],
+  "r_forearm_iv": [
+   723,
+   641
+  ],
+  "occiput": [
+   441,
+   536
+  ],
+  "l_temple": [
+   442,
+   432
+  ],
+  "l_ear": [
+   485,
+   445
+  ],
+  "collar": [
+   540,
+   463
+  ],
+  "iv_pole_hook": [
+   521,
+   158
+  ],
+  "r_tibia": [
+   1007,
+   551
+  ],
+  "r_calf_cuff": [
+   1084,
+   569
+  ],
+  "l_finger_probe": [
+   847,
+   306
+  ],
+  "nrb_connector": [
+   500,
+   450
+  ],
+  "chest_center": [
+   614,
+   484
+  ],
+  "r_hand": [
+   823,
+   678
+  ],
+  "l_hand": [
+   825,
+   335
+  ]
+ },
+ "notes": "Patient's LEFT side is the TOP of the frame (camera stands at the patient's right; head at screen-left). Show exactly one of patient_clothed / patient_exposed. His shorts stay on in every layer. His eyes are closed in every layer. The small blood runs at the right corner of the mouth and at the left ear are part of both patient layers, and so are the bruise and swelling at the left temple and the grazes. Pulse-ox probe on the left index finger, BP cuff on the RIGHT calf (ov_monitoring). ov_iv_right: IV in the right forearm with the whole line round the head end to the pole. ov_fluid_saline: small bag of 3 % saline on the pole; show it only together with ov_iv_right. ov_head_blood_1 / ov_head_blood_2: blood soaking into the sheet from under the back of the head. Show one at a time; ov_head_dressing can lie over either (or neither). Airway: one of ov_o2_mask, ov_bvm, ov_ett. ov_inline_hands can be combined with none of them, with ov_o2_mask or with ov_ett. Do not show ov_inline_hands with ov_bvm (three hands on one face) or with ov_collar. ov_collar fits under ov_o2_mask, ov_bvm and ov_ett. ov_ecg_leads with patient_exposed only; hide it while ov_blanket is on. ov_blanket covers trunk and legs, both arms, the IV and the head stay out. All overlays were rendered over the exposed child. Pupils in the close-ups: closeup_pupils = patient's LEFT 6 mm (viewer's right), RIGHT 3 mm; closeup_pupils_fixed = both 6 mm. logroll.jpg: no equipment, shorts on, one pair of gloved hands holds the head in line, laceration at the back of the head, normal back. Hotspot polygons of neighbouring regions may overlap by a few pixels; test small regions (neck, arms) before large ones. Body: MakeHuman base mesh, child targets, rig weights and hands (makehumancommunity/mpfb2, assets licensed CC0 1.0). Everything else was modelled for this project. No third-party images or textures."
+}

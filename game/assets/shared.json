@@ -1,0 +1,52 @@
+{
+ "burn_sheet": {
+  "file": "eq_burn_sheet.png",
+  "w": 360,
+  "h": 360
+ },
+ "cric_needle": {
+  "file": "eq_cric_needle.png",
+  "w": 360,
+  "h": 360
+ },
+ "suction": {
+  "file": "eq_suction.png",
+  "w": 360,
+  "h": 360
+ },
+ "hypertonic": {
+  "file": "eq_hypertonic.png",
+  "w": 360,
+  "h": 360
+ },
+ "mannitol": {
+  "file": "eq_mannitol.png",
+  "w": 360,
+  "h": 360
+ },
+ "stapler": {
+  "file": "eq_stapler.png",
+  "w": 360,
+  "h": 360
+ },
+ "ventilator": {
+  "file": "eq_ventilator.png",
+  "w": 360,
+  "h": 360
+ },
+ "jaw_thrust": {
+  "file": "eq_jaw_thrust.png",
+  "w": 360,
+  "h": 360
+ },
+ "lr_bag": {
+  "file": "eq_lr_bag.png",
+  "w": 360,
+  "h": 360
+ },
+ "finger_thoracostomy": {
+  "file": "eq_finger_thoracostomy.png",
+  "w": 360,
+  "h": 360
+ }
+}

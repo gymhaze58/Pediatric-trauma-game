@@ -1,0 +1,235 @@
+{
+ "version": 1,
+ "frame": [
+  1920,
+  1080
+ ],
+ "channels": {
+  "breath": {
+   "rect": [
+    612,
+    384,
+    202,
+    192
+   ],
+   "count": 12,
+   "rest": 0,
+   "grid": [
+    12,
+    1
+   ],
+   "sheets": {
+    "patient_clothed": "breath_patient_clothed.webp",
+    "patient_exposed": "breath_patient_exposed.webp",
+    "ov_ecg_leads": "breath_ov_ecg_leads.webp",
+    "ov_blanket": "breath_ov_blanket.webp",
+    "ov_o2_mask": "breath_ov_o2_mask.webp"
+   },
+   "clips": {
+    "inhale": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ]
+   },
+   "note": "Fast, quiet belly breathing: the distended abdomen rises, the chest hardly moves, nothing is drawn in. 0 = end of expiration (static pose), 11 = deepest inspiration. Play at 30-40/min with 60-85 % of the clip."
+  },
+  "head": {
+   "rect": [
+    462,
+    406,
+    150,
+    170
+   ],
+   "count": 51,
+   "rest": 24,
+   "grid": [
+    27,
+    2
+   ],
+   "poses": 17,
+   "lids": 3,
+   "restPose": 8,
+   "angles": [
+    -12.0,
+    -10.5,
+    -9.0,
+    -7.5,
+    -6.0,
+    -4.5,
+    -3.0,
+    -1.5,
+    0.0,
+    1.5,
+    3.0,
+    4.5,
+    6.0,
+    7.5,
+    9.0,
+    10.5,
+    12.0
+   ],
+   "sheets": {
+    "patient_clothed": "head_patient_clothed.webp",
+    "patient_exposed": "head_patient_exposed.webp",
+    "ov_o2_mask": "head_ov_o2_mask.webp"
+   },
+   "clips": {},
+   "note": "Negative angles turn the face toward the camera (her right), positive toward her left. Move slowly and rarely: she is lethargic. The open lids are already a little heavy. Unresponsive: pose 0-2, 8 or 14-16 with lid 2."
+  },
+  "legs": {
+   "rect": [
+    814,
+    340,
+    382,
+    256
+   ],
+   "count": 33,
+   "rest": 0,
+   "grid": [
+    10,
+    4
+   ],
+   "sheets": {
+    "patient_clothed": "legs_patient_clothed.webp",
+    "patient_exposed": "legs_patient_exposed.webp",
+    "ov_monitoring": "legs_ov_monitoring.webp"
+   },
+   "clips": {
+    "l_knee": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20
+    ],
+    "feet": [
+     0,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32
+    ],
+    "pain": [
+     0,
+     3,
+     6,
+     9,
+     11,
+     13,
+     14,
+     15,
+     16
+    ]
+   },
+   "blockedBy": [
+    "ov_blanket"
+   ],
+   "note": "l_knee: slow spontaneous knee draw-up, hold 0.5-2 s before playing it back. feet: ankle and toe movement. pain: same knee, about three times faster and not as far, for a quick withdrawal to a painful stimulus (hold only 0.1-0.3 s)."
+  },
+  "r_hand": {
+   "rect": [
+    792,
+    606,
+    92,
+    96
+   ],
+   "count": 13,
+   "rest": 0,
+   "grid": [
+    13,
+    1
+   ],
+   "sheets": {
+    "patient_clothed": "r_hand_patient_clothed.webp",
+    "patient_exposed": "r_hand_patient_exposed.webp"
+   },
+   "clips": {
+    "flex": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ]
+   },
+   "note": "Fingers of the right hand close a little and open again. Play slowly, hold 0.3-0.8 s."
+  },
+  "l_hand": {
+   "rect": [
+    792,
+    286,
+    136,
+    98
+   ],
+   "count": 11,
+   "rest": 0,
+   "grid": [
+    11,
+    1
+   ],
+   "sheets": {
+    "patient_clothed": "l_hand_patient_clothed.webp",
+    "patient_exposed": "l_hand_patient_exposed.webp",
+    "ov_monitoring": "l_hand_ov_monitoring.webp"
+   },
+   "clips": {
+    "twitch": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10
+    ]
+   },
+   "note": "Small curl of the left fingers (the probe rides on the index finger). Hold up to 0.4 s."
+  }
+ }
+}

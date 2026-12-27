@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pediatric trauma bay</title>
+<meta name="claude:search" content="A teaching simulation of a pediatric trauma bay for resident physicians. The player leads the team through the primary and secondary survey of an injured child, clicking the patient to examine, dragging equipment onto the patient, and ordering tests and treatments while a live bedside monitor responds. Each case is timed and ends with a letter grade and feedback. Similar in concept to a screen-based resuscitation simulator.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<div id="viewport">
+  <div id="stage" aria-label="Trauma bay">
+    <div id="scene"></div>
+    <svg id="hotspots" viewBox="0 0 1920 1080" aria-hidden="true"></svg>
+    <div id="pulseDot" hidden></div>
+
+    <header id="topbar">
+      <div class="tb-title">
+        <span class="tb-tag" id="caseTag"></span>
+        <span class="tb-name" id="caseName">Trauma bay 1</span>
+        <span class="tb-sub" id="caseSub"></span>
+      </div>
+      <div class="tb-clock" id="clockBox" title="Time remaining">
+        <span class="tb-clock-label">Time left</span>
+        <span class="tb-clock-val" id="clock">5:00</span>
+      </div>
+      <div class="tb-controls">
+        <button type="button" id="btnPause">Pause</button>
+        <button type="button" id="btnMute">Mute</button>
+        <button type="button" id="btnEnd">End case</button>
+        <button type="button" id="btnRestart">Restart</button>
+        <button type="button" id="btnBoard">Patients</button>
+        <button type="button" id="btnFull">Full screen</button>
+      </div>
+    </header>
+
+    <aside id="orders" aria-label="Orders"></aside>
+
+    <aside id="right">
+      <div id="monitor"></div>
+      <div id="tasks" aria-label="Tasks in progress"></div>
+      <div id="log" aria-label="Team log"></div>
+    </aside>
+
+    <div id="bubbles"></div>
+    <div id="inset" hidden><img alt=""><div class="inset-cap"></div></div>
+    <div id="finding" hidden>
+      <div class="finding-title"></div>
+      <div class="finding-text"></div>
+    </div>
+    <div id="hint"></div>
+
+    <div id="tray" aria-label="Equipment"></div>
+
+    <div id="ctx" hidden></div>
+    <div id="ghost" hidden><img alt=""></div>
+    <div id="banner" hidden></div>
+    <div id="pauseVeil" hidden><div>Paused</div></div>
+    <div id="modal" hidden><div id="modalCard"></div></div>
+  </div>
+</div>
+<script src="js/manifest.js"></script>
+<script src="js/monitor.js"></script>
+<script src="js/anim.js"></script>
+<script src="js/kit.js"></script>
+<script src="js/case1.js"></script>
+<script src="js/case2.js"></script>
+<script src="js/case3.js"></script>
+<script src="js/case4.js"></script>
+<script src="js/case5.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
