@@ -359,7 +359,7 @@ window.CASES.case1 = (function () {
     if (!G.task('iv', 'Placing IV, right arm', 20, function () {
       s.iv = true; G.mark('access'); layers(G); react(G, 'pain');
       G.say('nurse', 'IV is in, right antecubital, 20 gauge. Bloods drawn.');
-    })) return;
+    })) { G.say('nurse', 'I\u2019m still working on that line.'); return; }
     G.mark('iv_try');
     G.say('nurse', 'Going for a line in the right arm.');
   };
@@ -379,7 +379,7 @@ window.CASES.case1 = (function () {
     if (!G.task('io', 'Placing IO, right tibia', 10, function () {
       s.io = true; G.mark('access'); layers(G); react(G, 'pain');
       G.say('nurse', 'IO is in the right proximal tibia and flushes well.');
-    })) return;
+    })) { G.say('nurse', 'The IO is going in now.'); return; }
     G.say('nurse', 'Drilling an IO into the right tibia.');
   };
   function needAccess(G) {
@@ -876,5 +876,14 @@ window.CASES.case1 = (function () {
   // the equipment and orders added for the later cases, with the replies they get here
   var K = window.CaseKit(C, { he: 'he', him: 'him', his: 'his', kg: KG });
   A.dispo_burn = function (G) { G.say('nurse', 'He has no burns. Where else could he go?'); };
-  return K.finish();
+  K.finish();
+  /* Once the pulse is lost the case ends in a few seconds, whatever is ordered. */
+  Object.keys(A).forEach(function (id) {
+    var act = A[id];
+    A[id] = function (G) {
+      if (!G.state.arrest) { act(G); return; }
+      G.say('nurse', id === 'circ' ? 'No pulse. We are doing compressions.' : 'We\u2019re doing compressions!');
+    };
+  });
+  return C;
 })();

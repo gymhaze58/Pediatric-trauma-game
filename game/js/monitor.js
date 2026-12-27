@@ -399,7 +399,7 @@
       const d = this.d, r = this.nibp.reading;
       return {
         hr: d.hr, spo2: d.spo2,
-        nibp: r ? { sbp: r.sbp, dbp: r.dbp, map: r.map, ageSec: Math.floor(this.t - r.at) } : null,
+        nibp: r ? { sbp: r.sbp, dbp: r.dbp, map: r.map, ageSec: Math.floor(this._sinceRead(r)) } : null,
         rr: d.rr, etco2: d.etco2, temp: d.temp
       };
     }
@@ -1420,7 +1420,7 @@
 
     _sigNibp() {
       const nb = this.nibp, r = nb.reading;
-      return this.con.nibp + '|' + (r ? r.sbp + '/' + r.dbp + '@' + r.clock + ',' + Math.floor(this.t - r.at) : 'none') + '|' + nb.running + Math.round(nb.cuff) +
+      return this.con.nibp + '|' + (r ? r.sbp + '/' + r.dbp + '@' + r.clock + ',' + Math.floor(this._sinceRead(r)) : 'none') + '|' + nb.running + Math.round(nb.cuff) +
         '|' + nb.auto + nb.interval + '|' + Math.ceil((nb.nextAt - this.t) * 2) + '|' + nb.failed + '|' + this._flash('nibp') + '|' + this.limits.sbp;
     }
     _drawNibp(x, y, w, h) {
@@ -1438,7 +1438,7 @@
       // Right-hand status: when it was taken, and what the cuff is doing now
       const sx = x + w - 8 * U;
       if (!on) { this._text('NOT CONNECTED', sx, y + 16 * U, 10, COL.dim, 'right', true); return; }
-      if (r) this._text(mmss(r.clock) + '  (' + this._age(this.t - r.at) + ' ago)', sx, y + 16 * U, 10.5, COL.text, 'right');
+      if (r) this._text(mmss(r.clock) + '  (' + this._age(this._sinceRead(r)) + ' ago)', sx, y + 16 * U, 10.5, COL.text, 'right');
       else if (nb.failed) this._text('MEASURE FAILED', sx, y + 16 * U, 10.5, COL.inop, 'right', true);
 
       const barX = x + 40 * U, barW = w - 48 * U, barY = Math.round(y + 91 * U), barH = Math.max(2, Math.round(5 * U));
@@ -1462,6 +1462,8 @@
         }
       }
     }
+    // seconds of case time since the reading, so the briefing card does not count
+    _sinceRead(r) { return Math.max(0, this._caseTime() - r.clock); }
     _age(s) { return s < 60 ? Math.floor(s) + ' s' : Math.floor(s / 60) + ' min'; }
 
     _sigCo2Off() { return ''; }

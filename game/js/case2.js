@@ -209,7 +209,6 @@ window.CASES.case2 = (function () {
     }
     var s = G.state;
     if (s.tube || G.busy('rsi') || G.answers.predict) { go(); return; }
-    G.mark('rsi_call');
     G.ask('predict').then(go);
   };
   A.bvm = function (G) {
@@ -330,7 +329,7 @@ window.CASES.case2 = (function () {
       explain: 'Hoarseness, stridor and soot mean the upper airway itself is burned and swelling. It will get narrower over minutes to hours, so intubate while a tube still fits.'
     },
     spo2: {
-      stem: 'The pulse oximeter reads 99%. Why is that not reassuring in this child?',
+      stem: 'The pulse oximeter read 99% on arrival. Why was that not reassuring in this child?',
       options: [
         'The probe reads low on cold fingers',
         'A standard pulse oximeter reads carboxyhemoglobin as oxygenated hemoglobin',
@@ -345,7 +344,7 @@ window.CASES.case2 = (function () {
   /* -------------------------------------------------------------------- scoring */
   C.score = function (G) {
     var s = G.state, H = function (id) { return G.has(id); }, W = function (id) { return G.when(id); };
-    var call = W('rsi_call'), heard = Math.min(W('airway'), STRIDOR_HEARD_BY), deadline = heard + 90;
+    var call = W('rsi'), heard = Math.min(W('airway'), STRIDOR_HEARD_BY), deadline = heard + 90;
     var secure = Math.min(W('tube'), W('cric'));
     var first = Math.min(W('cat_C'), W('cat_D'), W('cat_E'));
     var notes = [];
@@ -409,5 +408,14 @@ window.CASES.case2 = (function () {
     });
   };
 
-  return K.finish();
+  K.finish();
+  /* Once the pulse is lost the case ends in a few seconds, whatever is ordered. */
+  Object.keys(A).forEach(function (id) {
+    var act = A[id];
+    A[id] = function (G) {
+      if (!G.state.arrest) { act(G); return; }
+      G.say('nurse', id === 'circ' ? 'No pulse. We are doing compressions.' : 'We\u2019re doing compressions!');
+    };
+  });
+  return C;
 })();

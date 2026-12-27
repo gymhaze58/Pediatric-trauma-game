@@ -357,7 +357,17 @@
   /* ----------------------------------------------------------------- dialogs */
   var modal = $('#modal'), card = $('#modalCard');
   function openModal(wide) { card.textContent = ''; card.className = wide ? 'wide' : ''; modal.hidden = false; card.scrollTop = 0; }
-  function closeModal() { modal.hidden = true; card.textContent = ''; }
+  /* Dialogs of the case come one at a time. If two jobs finish together, the second dialog waits here, with the
+   * clock already held, until the first is closed. */
+  var waiting = [];
+  function inTurn(show) {
+    G.hold();
+    if (!modal.hidden && G.running && !G.ended) waiting.push(show); else show();
+  }
+  function closeModal() {
+    modal.hidden = true; card.textContent = '';
+    if (waiting.length) setTimeout(function () { if (modal.hidden && waiting.length) waiting.shift()(); }, 0);   // after any follow-up to the one just closed
+  }
   function actions(btns) {
     var row = el('div', 'modal-actions');
     btns.forEach(function (b) {
@@ -371,29 +381,31 @@
   G.ask = function (qid, debrief) {
     var q = C.questions[qid];
     return new Promise(function (resolve) {
-      if (G.answers[qid]) { resolve(G.answers[qid].correct); return; }
-      G.hold(); openModal(false);
-      card.appendChild(el('div', 'eyebrow', debrief ? 'Debrief question' : 'Decision point'));
-      card.appendChild(el('h1', null, typeof q.stem === 'function' ? q.stem(G, debrief) : q.stem));
-      card.appendChild(el('div', 'paused-note', 'The clock is stopped while you answer.'));
-      var opts = el('div', 'opts'), buttons = [];
-      q.options.forEach(function (o, i) {
-        var b = el('button'); b.type = 'button';
-        b.appendChild(el('span', 'k', 'ABCD'[i])); b.appendChild(el('span', null, o));
-        b.addEventListener('click', function () {
-          var ok = i === q.correct;
-          G.answers[qid] = { correct: ok, t: G.t, debrief: !!debrief, picked: q.original ? q.original[i] : i };
-          buttons.forEach(function (x, j) { x.disabled = true; if (j === q.correct) x.classList.add('right'); });
-          if (!ok) b.classList.add('wrong');
-          var ex = el('div', 'explain');
-          var tag = el('b', ok ? 'ok' : 'no', ok ? 'Correct. ' : 'Not quite. ');
-          ex.appendChild(tag); ex.appendChild(document.createTextNode(q.explain));
-          card.appendChild(ex);
-          card.appendChild(actions([{ label: 'Continue', cls: 'primary', fn: function () { closeModal(); G.release(); resolve(ok); } }]));
+      inTurn(function () {
+        if (G.answers[qid]) { G.release(); if (waiting.length) closeModal(); resolve(G.answers[qid].correct); return; }
+        openModal(false);
+        card.appendChild(el('div', 'eyebrow', debrief ? 'Debrief question' : 'Decision point'));
+        card.appendChild(el('h1', null, typeof q.stem === 'function' ? q.stem(G, debrief) : q.stem));
+        card.appendChild(el('div', 'paused-note', 'The clock is stopped while you answer.'));
+        var opts = el('div', 'opts'), buttons = [];
+        q.options.forEach(function (o, i) {
+          var b = el('button'); b.type = 'button';
+          b.appendChild(el('span', 'k', 'ABCD'[i])); b.appendChild(el('span', null, o));
+          b.addEventListener('click', function () {
+            var ok = i === q.correct;
+            G.answers[qid] = { correct: ok, t: G.t, debrief: !!debrief, picked: q.original ? q.original[i] : i };
+            buttons.forEach(function (x, j) { x.disabled = true; if (j === q.correct) x.classList.add('right'); });
+            if (!ok) b.classList.add('wrong');
+            var ex = el('div', 'explain');
+            var tag = el('b', ok ? 'ok' : 'no', ok ? 'Correct. ' : 'Not quite. ');
+            ex.appendChild(tag); ex.appendChild(document.createTextNode(q.explain));
+            card.appendChild(ex);
+            card.appendChild(actions([{ label: 'Continue', cls: 'primary', fn: function () { closeModal(); G.release(); resolve(ok); } }]));
+          });
+          buttons.push(b); opts.appendChild(b);
         });
-        buttons.push(b); opts.appendChild(b);
+        card.appendChild(opts);
       });
-      card.appendChild(opts);
     });
   };
   /** Pick one of several options (e.g. a volume). Stops the clock. Resolves the option index, or -1 for cancel. */
@@ -406,30 +418,34 @@
     if (cut.confirm != null) return G.confirm(title, options[cut.confirm], 'Go ahead', 'Cancel').then(function (ok) { return ok ? cut.confirm : -1; });
     var keep = cut.keep || options.map(function (o, i) { return i; });
     return new Promise(function (resolve) {
-      G.hold(); openModal(false);
-      card.appendChild(el('div', 'eyebrow', 'Order'));
-      card.appendChild(el('h1', null, title));
-      if (text) card.appendChild(el('p', null, text));
-      var opts = el('div', 'opts');
-      keep.forEach(function (i, n) {
-        var b = el('button'); b.type = 'button';
-        b.appendChild(el('span', 'k', 'ABCD'[n])); b.appendChild(el('span', null, options[i]));
-        b.addEventListener('click', function () { closeModal(); G.release(); resolve(i); });
-        opts.appendChild(b);
+      inTurn(function () {
+        openModal(false);
+        card.appendChild(el('div', 'eyebrow', 'Order'));
+        card.appendChild(el('h1', null, title));
+        if (text) card.appendChild(el('p', null, text));
+        var opts = el('div', 'opts');
+        keep.forEach(function (i, n) {
+          var b = el('button'); b.type = 'button';
+          b.appendChild(el('span', 'k', 'ABCD'[n])); b.appendChild(el('span', null, options[i]));
+          b.addEventListener('click', function () { closeModal(); G.release(); resolve(i); });
+          opts.appendChild(b);
+        });
+        card.appendChild(opts);
+        card.appendChild(actions([{ label: 'Cancel', fn: function () { closeModal(); G.release(); resolve(-1); } }]));
       });
-      card.appendChild(opts);
-      card.appendChild(actions([{ label: 'Cancel', fn: function () { closeModal(); G.release(); resolve(-1); } }]));
     });
   };
   G.confirm = function (title, text, yes, no) {
     return new Promise(function (resolve) {
-      G.hold(); openModal(false);
-      card.appendChild(el('h1', null, title));
-      if (text) card.appendChild(el('p', null, text));
-      card.appendChild(actions([
-        { label: yes || 'Yes', cls: 'primary', fn: function () { closeModal(); G.release(); resolve(true); } },
-        { label: no || 'Cancel', fn: function () { closeModal(); G.release(); resolve(false); } }
-      ]));
+      inTurn(function () {
+        openModal(false);
+        card.appendChild(el('h1', null, title));
+        if (text) card.appendChild(el('p', null, text));
+        card.appendChild(actions([
+          { label: yes || 'Yes', cls: 'primary', fn: function () { closeModal(); G.release(); resolve(true); } },
+          { label: no || 'Cancel', fn: function () { closeModal(); G.release(); resolve(false); } }
+        ]));
+      });
     });
   };
   G.banner = function (text) { var b = $('#banner'); b.textContent = ''; if (text) { b.appendChild(el('span', null, text)); b.hidden = false; } else b.hidden = true; };
@@ -585,7 +601,7 @@
   function step(dt) {             // advance the case by dt seconds of case time
     G.t += dt;
     C.tick(G, dt);
-    stepTasks(dt);
+    if (!G.ended) stepTasks(dt);          // nothing finishes, and no dialog opens, once the case is over
   }
   function refreshUi() {
     var left = Math.max(0, C.duration - G.t);
@@ -628,6 +644,7 @@
   G.end = function (reason) {
     if (G.ended) return;
     G.ended = true; G.endReason = reason; G.endTime = G.t;
+    waiting = [];
     closeCtx(); applyPause();
     if (G.mon) G.mon.setMuted(true);
     var pending = C.questionOrder.filter(function (q) { return !G.answers[q]; });
@@ -783,7 +800,7 @@
     if (G.anim) G.anim.destroy();
     resetState();
     G.tier = level; G.spec = window.Tiers.spec(id, level);
-    drag = null; findingTimer = 0; layerEls = {}; polyEls = {}; orderBtns = {};
+    waiting = []; drag = null; findingTimer = 0; layerEls = {}; polyEls = {}; orderBtns = {};
     ['#scene', '#hotspots', '#tray', '#orders', '#tasks', '#log', '#bubbles', '#monitor'].forEach(function (q) { $(q).textContent = ''; });
     ['#finding', '#inset', '#ghost', '#banner', '#pauseVeil'].forEach(function (q) { $(q).hidden = true; });
     closeCtx(); setHint('');

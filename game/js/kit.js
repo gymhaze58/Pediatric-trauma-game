@@ -117,9 +117,9 @@ window.CaseKit = function (C, who) {
     if (s.tube) { G.say('anesthesia', 'The tube is already in.'); return; }
     if (G.busy('rsi')) { G.say('anesthesia', 'I\u2019m doing it now.'); return; }
     if (o.block && o.block(G)) return;
-    G.mark('rsi');
     G.choose('Rapid sequence intubation', 'What do you want set up?', o.setups).then(function (i) {
-      if (i < 0) return;
+      if (i < 0) return;                          // called off: it does not count as ordered
+      G.mark('rsi');
       var right = i === o.right;
       G.mark(right ? 'setup_right' : 'setup_wrong');
       if (right && !G.has('setup_wrong')) G.mark('setup_first');
@@ -140,7 +140,7 @@ window.CaseKit = function (C, who) {
   K.confirmTube = function (G) {
     G.choose('The tube is in', 'How do you want to confirm it?', ['Chest X-ray before anything else', 'Mist in the tube and equal breath sounds', 'Capnography waveform over several breaths', 'Pulse oximeter reading']).then(function (i) {
       if (i === 2) { A.capno(G); return; }
-      G.mark('confirm_wrong');
+      if (i >= 0) G.mark('confirm_wrong');
       G.say('anesthesia', i < 0 ? 'Nobody has confirmed this tube yet.' : 'That can be wrong while the tube is in the esophagus. I\u2019d want to see a CO2 waveform.');
     });
   };

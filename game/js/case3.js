@@ -550,7 +550,7 @@ window.CASES.case3 = (function () {
       explain: 'Tension pneumothorax is a clinical diagnosis. Absent breath sounds, a hyperresonant chest and shock are enough to act on. Waiting for a film costs time he does not have.'
     },
     next: {
-      stem: function (G) { return G.state && G.state.finger ? 'The thoracostomy released air and the sats are 96%. What next?' : 'The needle released air and the sats are 96%. What next?'; },
+      stem: function (G) { return G.state && G.state.finger ? 'The thoracostomy released air and the sats are back above 95%. What next?' : 'The needle released air and the sats are back above 95%. What next?'; },
       options: ['Watch him, since the problem is solved', 'Place a right chest tube', 'Intubate him while he is stable', 'Take him to CT now'],
       correct: 1,
       explain: 'A needle is temporary. It kinks or blocks within minutes, and the lung is still leaking air. A chest tube is the definitive treatment, and a finger thoracostomy needs one too.'
