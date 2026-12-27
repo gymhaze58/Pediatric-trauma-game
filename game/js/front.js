@@ -187,13 +187,11 @@
     }
     function steps(list) { return function (u) { var t = list[0][1]; list.forEach(function (s) { if (u >= s[0]) t = s[1]; }); return t; }; }
 
-    // the ground: a plaza with planting beds and the drive, rising to the back as it does from the air
-    shape('#5b4a78', [[-10, 1310], [-10, 900], [1100, 780], [1380, 760], [1450, 860], [1500, 1310]]);
-    shape('#7c6a94', [[740, 1310], [830, 1020], [1000, 900], [1330, 790], [1400, 800], [1420, 870], [1180, 1000], [1010, 1160], [960, 1310]]);
-    shape('#2c4a45', [[800, 1310], [820, 1130], [900, 1040], [990, 1010], [1040, 1040], [960, 1150], [920, 1310]]); shape('#3d6a52', [[828, 1130], [905, 1048], [985, 1020], [1020, 1042], [940, 1090]]);
-    shape('#2c4a45', [[950, 960], [1140, 860], [1240, 850], [1200, 910], [1060, 980]]); shape('#3d6a52', [[985, 945], [1140, 868], [1220, 860], [1100, 905]]);
-    shape('#37634f', [[1010, 1310], [1050, 1160], [1200, 1020], [1400, 920], [1470, 960], [1500, 1310]]); shape('#4b7d58', [[1060, 1165], [1205, 1032], [1395, 935], [1440, 960], [1250, 1050], [1110, 1200]]);
-    [[1130, 1090], [1260, 1000], [1385, 925], [1180, 1230], [1330, 1130], [1450, 1060]].forEach(function (t) { var x = Math.round(X(t[0])), y = Math.round(Y(t[1])) - 11; rect(g, '#1a1030', x + 3, y + 7, 2, 5); rect(g, '#23473f', x, y + 1, 8, 6); rect(g, '#23473f', x + 1, y, 6, 8); rect(g, '#4f8a5a', x + 1, y + 1, 4, 2); rect(g, '#7cb46a', x + 2, y, 2, 1); });
+    // the ground: a paved plaza with a curved drive, rising to the back as it does from the air
+    shape('#5b4a78', [[-10, 1310], [-10, 900], [1100, 780], [1345, 775], [1436, 960], [1436, 1310]]);
+    [[1310, 0], [1215, 0.18], [1130, 0.36], [1055, 0.54], [990, 0.72]].forEach(function (r) { columns(760, 1436, function (x, u) { var y = Math.round(Y(r[0] - (u - 760) * 0.09)); if (y < ROAD) rect(g, '#665485', x, y, 1, 1); }); });
+    shape('#7c6a94', [[740, 1310], [830, 1020], [1000, 900], [1330, 790], [1350, 800], [1390, 880], [1180, 990], [1040, 1130], [980, 1310]]);
+    shape('#93809f', [[965, 1310], [1025, 1130], [1170, 985], [1385, 868], [1392, 884], [1185, 1000], [1045, 1140], [985, 1310]]);
 
     // the left side below the wing: terrace, glass front, curved wall
     shape('#38295a', [[100, 600], [530, 640], [530, 1240], [100, 1240]]);
@@ -243,7 +241,7 @@
     columns(528, 972, function (x, u) { var a = Math.round(Y(ring(u))), b = Math.round(Y(ringLow(u))); rect(g, u < 560 || u > 940 ? '#77699a' : x % 3 ? '#a99fbf' : '#8c80a8', x, a, 1, b - a); rect(g, '#efe6ee', x, a, 1, 1); rect(g, '#5a4c7c', x, b, 1, 1); });
 
     // trees
-    for (i = 0; i < 44; i++) { x = Math.floor(i * near.width / 44 + rnd() * 10); if (x > cx - 108 && x < cx + 100) continue; y = ROAD - 9 - Math.floor(rnd() * 5); rect(g, '#1a1030', x + 3, y + 6, 2, ROAD - y - 6); rect(g, '#23473f', x, y + 1, 8, 6); rect(g, '#23473f', x + 1, y, 6, 8); rect(g, '#4f8a5a', x + 1, y + 1, 4, 2); rect(g, '#7cb46a', x + 2, y, 2, 1); }
+    for (i = 0; i < 44; i++) { x = Math.floor(i * near.width / 44 + rnd() * 10); if (x > cx - 108) continue; y = ROAD - 9 - Math.floor(rnd() * 5); rect(g, '#1a1030', x + 3, y + 6, 2, ROAD - y - 6); rect(g, '#23473f', x, y + 1, 8, 6); rect(g, '#23473f', x + 1, y, 6, 8); rect(g, '#4f8a5a', x + 1, y + 1, 4, 2); rect(g, '#7cb46a', x + 2, y, 2, 1); }
     // the expressway
     rect(g, '#6d5a86', 0, ROAD, near.width, 2); rect(g, '#3d2f5c', 0, ROAD + 2, near.width, 1); rect(g, '#241a3c', 0, ROAD + 3, near.width, H - ROAD - 3);
     rect(g, '#2d2148', 0, 247, near.width, 1); for (x = 0; x < near.width; x += 16) rect(g, '#e8d6c0', x, 247, 8, 1); rect(g, '#f0b94e', 0, ROAD + 4, near.width, 1);
