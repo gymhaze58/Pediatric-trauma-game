@@ -20,6 +20,7 @@ window.CaseKit = function (C, who) {
   function up(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
   var he = who.he, him = who.him, his = who.his, He = up(he), His = up(his);
   var K = { he: he, him: him, his: his, He: He, His: His };
+  C.kit = K;                                   // so js/tiers.js can score a case through it
   var A = C.actions = C.actions || {};
 
   /* ------------------------------------------------------------------ numbers */
@@ -378,6 +379,7 @@ window.CaseKit = function (C, who) {
    * }
    */
   K.score = function (G, q) {
+    if (G.spec) q = window.Tiers.hook(G, q, K, C);          // easy and medium: their own rubric and harm points
     var H = function (id) { return G.has(id); }, W = function (id) { return G.when(id); };
     var T = Object.assign({}, TEACH, q.teach), teach = [], timeline = [], notes = (q.notes || []).slice();
     function need(k) {

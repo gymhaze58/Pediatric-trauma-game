@@ -48,6 +48,8 @@
     G.count = {};              // action id -> how many times
     G.harms = [];              // {id, text, pts, t}
     G.answers = {};            // question id -> {correct, t, debrief}
+    G.tier = 'hard';           // 'easy', 'medium' or 'hard' for the case in the bay
+    G.spec = null;             // what that tier changes in this case (js/tiers.js); null on hard
     G.log_ = [];
     G.tasks = [];
     G.state = null;            // case-owned physiology state
@@ -88,7 +90,10 @@
     });
   }
   /** Show exactly the layers named (array of file names). */
+  var asked = [];
   G.setLayers = function (files) {
+    asked = files;
+    if (G.spec && G.spec.show) files = G.spec.show(G, files.slice());
     var want = {};
     files.forEach(function (f) { want[f] = true; });
     Object.keys(layerEls).forEach(function (f) { layerEls[f].classList.toggle('on', !!want[f]); });
@@ -96,6 +101,7 @@
     if (G.anim) G.anim.setLayers(want);
   };
   G.layerEl = function (file) { return layerEls[file]; };
+  G.refreshLayers = function () { G.setLayers(asked); };      // after a tier changed something its show() reads
 
   /* ---------------------------------------------------------------- hotspots */
   var NS = 'http://www.w3.org/2000/svg';
@@ -283,6 +289,7 @@
     var f = $('#finding');
     $('.finding-title', f).textContent = title;
     $('.finding-text', f).textContent = text;
+    f.classList.toggle('long', !!opts.long);      // several findings in one card: it grows upward
     f.hidden = false;
     var inset = $('#inset');
     if (opts.img) {
@@ -375,7 +382,7 @@
         b.appendChild(el('span', 'k', 'ABCD'[i])); b.appendChild(el('span', null, o));
         b.addEventListener('click', function () {
           var ok = i === q.correct;
-          G.answers[qid] = { correct: ok, t: G.t, debrief: !!debrief, picked: i };
+          G.answers[qid] = { correct: ok, t: G.t, debrief: !!debrief, picked: q.original ? q.original[i] : i };
           buttons.forEach(function (x, j) { x.disabled = true; if (j === q.correct) x.classList.add('right'); });
           if (!ok) b.classList.add('wrong');
           var ex = el('div', 'explain');
@@ -391,15 +398,22 @@
   };
   /** Pick one of several options (e.g. a volume). Stops the clock. Resolves the option index, or -1 for cancel. */
   G.choose = function (title, text, options) {
+    // an easier tier may have the team settle this one, or offer fewer options; the answer keeps its original index
+    var cut = (G.spec && G.spec.choices && G.spec.choices[title]) || {};
+    var auto = typeof cut.auto === 'function' ? cut.auto(G) : cut.auto;
+    if (auto != null) return Promise.resolve(auto);
+    // the team has picked the right option and reads it back; the player can still call it off
+    if (cut.confirm != null) return G.confirm(title, options[cut.confirm], 'Go ahead', 'Cancel').then(function (ok) { return ok ? cut.confirm : -1; });
+    var keep = cut.keep || options.map(function (o, i) { return i; });
     return new Promise(function (resolve) {
       G.hold(); openModal(false);
       card.appendChild(el('div', 'eyebrow', 'Order'));
       card.appendChild(el('h1', null, title));
       if (text) card.appendChild(el('p', null, text));
       var opts = el('div', 'opts');
-      options.forEach(function (o, i) {
+      keep.forEach(function (i, n) {
         var b = el('button'); b.type = 'button';
-        b.appendChild(el('span', 'k', 'ABCD'[i])); b.appendChild(el('span', null, o));
+        b.appendChild(el('span', 'k', 'ABCD'[n])); b.appendChild(el('span', null, options[i]));
         b.addEventListener('click', function () { closeModal(); G.release(); resolve(i); });
         opts.appendChild(b);
       });
@@ -445,6 +459,31 @@
   try { session = JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch (e) { /* storage not allowed here */ }
   function saveSession() { try { sessionStorage.setItem(KEY, JSON.stringify(session)); } catch (e) { /* kept in memory only */ } }
   function played() { return ORDER.filter(function (id) { return session[id]; }); }
+  // the level picked on the board, kept like the results; "Clear results" leaves it alone
+  var LEVEL_KEY = 'trauma-tier', NAMES = window.TIERS.names, level = 'medium';
+  try { level = NAMES[sessionStorage.getItem(LEVEL_KEY)] ? sessionStorage.getItem(LEVEL_KEY) : level; } catch (e) { /* storage not allowed here */ }
+  function levelName(x) { return NAMES[x.tier || 'hard']; }
+  function levelPicker() {
+    var box = el('div', 'level'), seg = el('div', 'seg');
+    box.appendChild(el('span', 'level-head', 'Level'));
+    seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Level');
+    Object.keys(NAMES).forEach(function (k) {
+      var b = el('button'); b.type = 'button'; b.dataset.tier = k;
+      b.appendChild(el('b', null, NAMES[k])); b.appendChild(document.createTextNode(' · ' + window.TIERS.players[k]));
+      b.addEventListener('click', function () {
+        level = k; mark();
+        try { sessionStorage.setItem(LEVEL_KEY, k); } catch (e) { /* kept in memory only */ }
+      });
+      seg.appendChild(b);
+    });
+    function mark() {
+      Array.prototype.forEach.call(seg.children, function (b) {
+        b.classList.toggle('on', b.dataset.tier === level); b.setAttribute('aria-pressed', String(b.dataset.tier === level));
+      });
+    }
+    mark(); box.appendChild(seg);
+    return box;
+  }
 
   function showBoard() {
     G.userPaused = false; $('#pauseVeil').hidden = true;
@@ -452,6 +491,7 @@
     card.appendChild(el('div', 'eyebrow', 'School bus crash · incoming patients'));
     card.appendChild(el('h1', null, 'Patient board'));
     card.appendChild(el('p', null, ORDER.length === 5 ? 'All five are tagged red. Choose the next patient for the trauma bay.' : 'Choose the next patient for the trauma bay. The others are still on the way.'));
+    card.appendChild(levelPicker());
     var row = el('div', 'board');
     ORDER.forEach(function (id) {
       var c = CASES[id], got = session[id];
@@ -461,7 +501,7 @@
       b.appendChild(el('span', 'pt-tag', c.tag));
       b.appendChild(el('span', 'pt-name', c.subtitle));
       b.appendChild(el('span', 'pt-line', c.boardLine));
-      b.appendChild(got ? el('span', 'pt-grade g' + got.grade, 'Grade ' + got.grade) : el('span', 'pt-wait', 'Waiting'));
+      b.appendChild(got ? el('span', 'pt-grade g' + got.grade, 'Grade ' + got.grade + ' \u00b7 ' + levelName(got)) : el('span', 'pt-wait', 'Waiting'));
       b.addEventListener('click', function () { loadCase(id); });
       row.appendChild(b);
     });
@@ -482,20 +522,23 @@
     ids.forEach(function (id) {
       var x = session[id]; sum += x.total; if (!x.arrested) saved++;
       x.missed.forEach(function (m) {
-        var c = window.CaseKit.COMMON[m.key];
-        if (c) (common[m.key] = common[m.key] || { title: c[0], text: c[1], tags: [] }).tags.push(CASES[id].tag);
+        var c = window.CaseKit.COMMON[m.key], own = (window.TIERS.common[x.tier] || {}).summary;
+        if (!c) return;
+        if (own && own[m.key]) c = own[m.key];          // a tier may word it without what it left out
+        (common[m.key] = common[m.key] || { title: c[0], text: c[1], tags: [] }).tags.push(CASES[id].tag);
       });
     });
     card.appendChild(el('div', 'eyebrow', 'School bus crash · session summary'));
     card.appendChild(el('h1', null, saved === ids.length ? (ids.length === 1 ? 'The child left the bay alive' : 'All ' + ids.length + ' children left the bay alive') : saved + ' of ' + ids.length + ' children left the bay alive'));
     card.appendChild(el('p', null, 'Average score ' + Math.round(sum / ids.length) + ' of 100 over ' + ids.length + (ids.length === 1 ? ' case.' : ' cases.')));
     var tb = el('table', 'tl sum'), hr = el('tr');
-    ['Patient', 'Main life threat', 'Grade', 'Score'].concat(session[ids[0]].parts.map(function (p) { return p.name; }), ['Harm']).forEach(function (h) { hr.appendChild(el('th', null, h)); });
+    ['Patient', 'Main life threat', 'Level', 'Grade', 'Score'].concat(session[ids[0]].parts.map(function (p) { return p.name; }), ['Harm']).forEach(function (h) { hr.appendChild(el('th', null, h)); });
     tb.appendChild(hr);
     ids.forEach(function (id) {
       var x = session[id], tr = el('tr');
       tr.appendChild(el('td', null, CASES[id].tag + ', ' + CASES[id].subtitle));
-      tr.appendChild(el('td', null, CASES[id].diagnosis));
+      tr.appendChild(el('td', null, x.diagnosis || CASES[id].diagnosis));
+      tr.appendChild(el('td', null, levelName(x)));
       tr.appendChild(el('td', 'pt-grade g' + x.grade, x.grade));
       tr.appendChild(el('td', 'num', String(x.total)));
       x.parts.forEach(function (p) { tr.appendChild(el('td', 'num', p.pts + ' / ' + p.max)); });
@@ -512,7 +555,7 @@
     if (!again.length) left.appendChild(el('p', null, ids.length > 1 ? 'No step was missed in more than one case.' : 'Play another case to compare.'));
     right.appendChild(el('h2', null, 'One lesson from each patient'));
     var ol = el('ol', 'top3');
-    for (i = 0; i < ids.length; i++) ol.appendChild(el('li', null, CASES[ids[i]].lesson));
+    for (i = 0; i < ids.length; i++) ol.appendChild(el('li', null, session[ids[i]].lesson || CASES[ids[i]].lesson));
     right.appendChild(ol);
     cols.appendChild(left); cols.appendChild(right); card.appendChild(cols);
     card.appendChild(actions([{ label: 'Back to the patient board', cls: 'primary', fn: showBoard }]));
@@ -591,7 +634,7 @@
     var i = 0;
     function next() {
       if (i < pending.length) { G.ask(pending[i++], true).then(next); return; }
-      showFeedback();
+      showDebrief();
     }
     var lead = C.endLine(G, reason);
     openModal(false);
@@ -601,14 +644,47 @@
     card.appendChild(actions([{ label: pending.length ? 'Answer ' + pending.length + ' debrief question' + (pending.length > 1 ? 's' : '') : 'See feedback', cls: 'primary', fn: function () { closeModal(); next(); } }]));
   };
 
-  function showFeedback() {
+  /* The case is scored once, here. The debrief screen is for the room; the grade and teaching follow it. */
+  function showDebrief() {
     var S = C.score(G);
     G.lastScore = S;
     session[C.id] = {
-      grade: S.grade, total: S.total, harmPts: S.harmPts, parts: S.parts, arrested: G.has('arrest'),
+      tier: G.tier, diagnosis: C.diagnosis, lesson: C.lesson, grade: S.grade, total: S.total, harmPts: S.harmPts, parts: S.parts, arrested: G.has('arrest'),
       missed: (S.missed || S.teach).filter(function (t) { return !t.harm; }).map(function (t) { return { key: t.key, title: t.title, text: t.text }; })
     };
     saveSession();
+
+    openModal(true); card.className = 'wide debrief';
+    card.appendChild(el('div', 'eyebrow', C.tag + ' · ' + NAMES[G.tier]));
+    card.appendChild(el('h1', null, 'Debrief'));
+    var rows = window.Tiers.debrief(G, S);
+    var caught = rows.filter(function (r) { return r.status === 'ok'; });
+    var other = rows.filter(function (r) { return r.status !== 'ok'; });
+    var cols = el('div', 'db-cols');
+    [[caught, 'Caught', 'ok', other], [other, 'Missed or late', 'miss', caught]].forEach(function (c) {
+      var col = el('div', 'db-col ' + c[2]), list = el('ul');
+      // a long column beside a short one takes two thirds of the width and lists in two
+      if (c[0].length > 14 && c[3].length <= 8) col.classList.add('two');
+      col.appendChild(el('h2', null, c[1] + ' (' + c[0].length + ')'));
+      c[0].forEach(function (r) {
+        var li = el('li', r.status), time = r.actual === '\u2014' ? '' : r.actual;
+        li.appendChild(el('span', 'db-label', r.label));
+        var target = r.target ? ', target ' + r.target : '';
+        if (r.status === 'late') time = 'Late: ' + time + target;
+        if (r.status === 'miss') time = 'Missed' + target;
+        li.appendChild(el('span', 'db-time', time));
+        list.appendChild(li);
+      });
+      if (!c[0].length) list.appendChild(el('li', 'none', 'Nothing'));
+      col.appendChild(list); cols.appendChild(col);
+    });
+    card.appendChild(cols);
+    card.appendChild(actions([{ label: 'Grade and full feedback', cls: 'primary', fn: function () { showFeedback(S); } }]));
+    // shrink the rows until the whole screen fits without scrolling
+    for (var size = 27; size > 17 && card.scrollHeight > card.clientHeight; size--) cols.style.fontSize = (size - 1) + 'px';
+  }
+
+  function showFeedback(S) {
     openModal(true);
     var top = el('div', 'fb-top');
     var g = el('div', 'grade g' + S.grade);
@@ -706,12 +782,17 @@
     if (G.mon) G.mon.destroy();
     if (G.anim) G.anim.destroy();
     resetState();
+    G.tier = level; G.spec = window.Tiers.spec(id, level);
     drag = null; findingTimer = 0; layerEls = {}; polyEls = {}; orderBtns = {};
     ['#scene', '#hotspots', '#tray', '#orders', '#tasks', '#log', '#bubbles', '#monitor'].forEach(function (q) { $(q).textContent = ''; });
     ['#finding', '#inset', '#ghost', '#banner', '#pauseVeil'].forEach(function (q) { $(q).hidden = true; });
     closeCtx(); setHint('');
-    C = G.C = CASES[id]; M = G.M = window.MANIFESTS[id];
-    $('#caseTag').textContent = C.tag;
+    C = G.C = window.Tiers.apply(id, level); M = G.M = window.MANIFESTS[id];
+    // questions this tier never asks count as already answered, so the case carries on as after a right answer
+    Object.keys((G.spec && G.spec.questions) || {}).forEach(function (q) {
+      if (G.spec.questions[q] === 'skip') G.answers[q] = { correct: true, skipped: true, t: 0 };
+    });
+    $('#caseTag').textContent = C.tag + ' \u00b7 ' + NAMES[level];
     $('#caseName').textContent = C.title;
     $('#caseSub').textContent = C.subtitle;
     $('#clock').textContent = fmt(C.duration);

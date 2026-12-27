@@ -871,6 +871,7 @@ window.CASES.case1 = (function () {
     ct: 'CT is for patients who are stable. A child with an arterial injury and ongoing shock belongs in the operating room.',
     cryst: 'Each crystalloid bolus after the first was associated with more ventilator and intensive care days in injured children. Give blood.'
   };
+  C.teach = TEACH; C.harmText = HARM_TEXT;
 
   // the equipment and orders added for the later cases, with the replies they get here
   var K = window.CaseKit(C, { he: 'he', him: 'him', his: 'his', kg: KG });
