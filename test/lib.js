@@ -8,9 +8,9 @@ module.exports = async function run(caseId, name, play) {
   page.on('pageerror', e => errs.push('PAGEERROR: ' + e.message));
   page.on('requestfailed', r => { if (r.url().includes('localhost')) errs.push('FAILED ' + r.url()); });
   await page.goto('http://localhost:8765/' + (process.env.PAGE || 'index.html'), { waitUntil: 'load' });
-  await page.click('text=Go to the patient board');
+  await page.click('.fs-start');
   await page.click('[data-tier="' + (process.env.TIER || 'hard') + '"]');
-  await page.click('.pt[data-case="' + caseId + '"]');
+  await page.click('.fs-case[data-case="' + caseId + '"]');
   await page.waitForTimeout(700);
   await page.click('text=Take over care');
   const t = {

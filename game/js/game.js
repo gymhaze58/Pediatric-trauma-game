@@ -3,7 +3,7 @@
  * The engine owns the clock, the scene layers, the monitor, drag-and-drop, menus, dialogs, the team log
  * and the feedback screen. Everything clinical (findings, physiology, what each action does, scoring)
  * lives in the case files (js/case1.js to case5.js), which talk to the engine through the `G` object below.
- * One case is loaded at a time (loadCase); the patient board picks it, and the session summary at the end
+ * One case is loaded at a time (loadCase); the case menu picks it, and the session summary at the end
  * collects the grades.
  *
  * Plain script, no build step. Depends on js/manifest.js (window.SPRITES, MANIFESTS and ANIMS),
@@ -465,72 +465,45 @@
       var li = el('li'); li.appendChild(el('b', null, x[0])); li.appendChild(document.createTextNode(x[1])); how.appendChild(li);
     });
     card.appendChild(how);
-    card.appendChild(actions([{ label: 'Go to the patient board', cls: 'primary', fn: showBoard }]));
+    card.appendChild(actions([{ label: 'Back to the case menu', cls: 'primary', fn: closeModal }]));
   }
 
-  /* ---------------------------------------------- patient board and session summary
+  /* ---------------------------------------------- case menu and session summary
    * Results stay for this browser tab, so a reload in the middle of a lecture does not lose them. */
   var KEY = 'trauma-session';
   var session = {};            // case id -> what the summary needs from the last time it was played
   try { session = JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch (e) { /* storage not allowed here */ }
   function saveSession() { try { sessionStorage.setItem(KEY, JSON.stringify(session)); } catch (e) { /* kept in memory only */ } }
   function played() { return ORDER.filter(function (id) { return session[id]; }); }
-  // the level picked on the board, kept like the results; "Clear results" leaves it alone
+  // the level picked in the menu, kept like the results; "Clear results" leaves it alone
   var LEVEL_KEY = 'trauma-tier', NAMES = window.TIERS.names, level = 'medium';
   try { level = NAMES[sessionStorage.getItem(LEVEL_KEY)] ? sessionStorage.getItem(LEVEL_KEY) : level; } catch (e) { /* storage not allowed here */ }
   function levelName(x) { return NAMES[x.tier || 'hard']; }
-  function levelPicker() {
-    var box = el('div', 'level'), seg = el('div', 'seg');
-    box.appendChild(el('span', 'level-head', 'Level'));
-    seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Level');
-    Object.keys(NAMES).forEach(function (k) {
-      var b = el('button'); b.type = 'button'; b.dataset.tier = k;
-      b.appendChild(el('b', null, NAMES[k])); b.appendChild(document.createTextNode(' · ' + window.TIERS.players[k]));
-      b.addEventListener('click', function () {
-        level = k; mark();
-        try { sessionStorage.setItem(LEVEL_KEY, k); } catch (e) { /* kept in memory only */ }
-      });
-      seg.appendChild(b);
-    });
-    function mark() {
-      Array.prototype.forEach.call(seg.children, function (b) {
-        b.classList.toggle('on', b.dataset.tier === level); b.setAttribute('aria-pressed', String(b.dataset.tier === level));
-      });
-    }
-    mark(); box.appendChild(seg);
-    return box;
-  }
-
-  function showBoard() {
+  /** The case menu, on the picture of the title screen. A dialog such as the session summary opens on top of it. */
+  function showMenu() {
     G.userPaused = false; $('#pauseVeil').hidden = true;
-    openModal(true);
-    card.appendChild(el('div', 'eyebrow', 'School bus crash · incoming patients'));
-    card.appendChild(el('h1', null, 'Patient board'));
-    card.appendChild(el('p', null, ORDER.length === 5 ? 'All five are tagged red. Choose the next patient for the trauma bay.' : 'Choose the next patient for the trauma bay. The others are still on the way.'));
-    card.appendChild(levelPicker());
-    var row = el('div', 'board');
-    ORDER.forEach(function (id) {
-      var c = CASES[id], got = session[id];
-      var b = el('button', 'pt' + (got ? ' seen' : '')); b.type = 'button'; b.dataset.case = id;
-      var img = el('img'); img.src = 'assets/thumb_' + id + '.jpg'; img.alt = '';
-      b.appendChild(img);
-      b.appendChild(el('span', 'pt-tag', c.tag));
-      b.appendChild(el('span', 'pt-name', c.subtitle));
-      b.appendChild(el('span', 'pt-line', c.boardLine));
-      b.appendChild(got ? el('span', 'pt-grade g' + got.grade, 'Grade ' + got.grade + ' \u00b7 ' + levelName(got)) : el('span', 'pt-wait', 'Waiting'));
-      b.addEventListener('click', function () { loadCase(id); });
-      row.appendChild(b);
-    });
-    card.appendChild(row);
+    waiting = []; closeModal();
     var btns = [];
     if (played().length) {
-      btns.push({ label: 'Session summary', cls: 'primary', fn: showSummary });
+      btns.push({ label: 'Session summary', main: true, fn: showSummary });
       btns.push({ label: 'Clear results', fn: function () {
-        G.confirm('Clear all results?', 'The grades on the board are removed so a new group can start.', 'Clear', 'Keep').then(function (ok) { if (ok) { session = {}; saveSession(); } showBoard(); });
+        G.confirm('Clear all results?', 'The grades in the menu are removed so a new group can start.', 'Clear', 'Keep').then(function (ok) { if (ok) { session = {}; saveSession(); } showMenu(); });
       } });
     }
-    if (btns.length) card.appendChild(actions(btns));
+    btns.push({ label: 'How to play', fn: showIntro }, { label: 'Title screen', fn: showTitle });
+    window.FrontScreen.menu({
+      levels: Object.keys(NAMES).map(function (k) { return { id: k, name: NAMES[k], players: window.TIERS.players[k] }; }),
+      level: level,
+      onLevel: function (k) { level = k; try { sessionStorage.setItem(LEVEL_KEY, k); } catch (e) { /* kept in memory only */ } },
+      cases: ORDER.map(function (id, i) {
+        var got = session[id];
+        return { id: id, number: i + 1, who: CASES[id].subtitle, line: CASES[id].boardLine, thumb: 'assets/thumb_' + id + '.jpg', grade: got && got.grade, gradeLevel: got && levelName(got) };
+      }),
+      onCase: loadCase,
+      buttons: btns
+    });
   }
+  function showTitle() { window.FrontScreen.title(showMenu); }
 
   function showSummary() {
     openModal(true);
@@ -574,7 +547,7 @@
     for (i = 0; i < ids.length; i++) ol.appendChild(el('li', null, session[ids[i]].lesson || CASES[ids[i]].lesson));
     right.appendChild(ol);
     cols.appendChild(left); cols.appendChild(right); card.appendChild(cols);
-    card.appendChild(actions([{ label: 'Back to the patient board', cls: 'primary', fn: showBoard }]));
+    card.appendChild(actions([{ label: 'Back to the case menu', cls: 'primary', fn: showMenu }]));
   }
 
   function showHandover() {
@@ -587,7 +560,7 @@
     C.arrivalVitals.forEach(function (v) { var d = el('div', null, v[0]); d.appendChild(el('b', null, v[1])); row.appendChild(d); });
     card.appendChild(row);
     card.appendChild(el('p', null, 'The clock starts when you take over.'));
-    card.appendChild(actions([{ label: 'Take over care', cls: 'primary', fn: function () { closeModal(); start(); } }, { label: 'Patient board', fn: showBoard }]));
+    card.appendChild(actions([{ label: 'Take over care', cls: 'primary', fn: function () { closeModal(); start(); } }, { label: 'Case menu', fn: showMenu }]));
   }
 
   /* -------------------------------------------------------------- game loop */
@@ -759,7 +732,7 @@
     cols.appendChild(rightCol);
     card.appendChild(cols);
     card.appendChild(el('p', 'src', C.sources));
-    var btns = [{ label: 'Next patient', cls: 'primary', fn: showBoard }, { label: 'Session summary', fn: showSummary }, { label: 'Play this case again', fn: function () { loadCase(C.id); } }];
+    var btns = [{ label: 'Next patient', cls: 'primary', fn: showMenu }, { label: 'Session summary', fn: showSummary }, { label: 'Play this case again', fn: function () { loadCase(C.id); } }];
     card.appendChild(actions(btns));
   }
 
@@ -774,7 +747,7 @@
     G.confirm('End the case now?', 'The case stops and the feedback screen opens.', 'End case', 'Keep playing').then(function (ok) { if (ok) G.end('presenter'); });
   });
   $('#btnRestart').addEventListener('click', function () { if (C) leave('Restart this case?', 'Restart', function () { loadCase(C.id); }); });
-  $('#btnBoard').addEventListener('click', function () { if (C) leave('Leave this patient?', 'Patient board', showBoard); });
+  $('#btnBoard').addEventListener('click', function () { if (C) leave('Leave this patient?', 'Case menu', showMenu); });
   /* Leaving a case that is being played asks first. A question on screen has to be answered before that. */
   function leave(title, yes, go) {
     if (!G.running || G.ended) { if (modal.hidden) go(); return; }
@@ -789,7 +762,7 @@
     } catch (e) { /* not allowed in this frame */ }
   });
   window.addEventListener('keydown', function (ev) {
-    if (ev.code === 'Space' && modal.hidden) { ev.preventDefault(); togglePause(); }
+    if (ev.code === 'Space' && modal.hidden && !window.FrontScreen.shown()) { ev.preventDefault(); togglePause(); }
     if (ev.code === 'Escape') closeCtx();
   });
 
@@ -798,6 +771,7 @@
   function loadCase(id) {
     if (G.mon) G.mon.destroy();
     if (G.anim) G.anim.destroy();
+    window.FrontScreen.hide();
     resetState();
     G.tier = level; G.spec = window.Tiers.spec(id, level);
     waiting = []; drag = null; findingTimer = 0; layerEls = {}; polyEls = {}; orderBtns = {};
@@ -827,7 +801,7 @@
   /* The room is on screen from the start, before any patient is chosen. */
   (function boot() {
     var bg = el('img', 'on'); bg.src = 'assets/bay_bg.jpg'; bg.alt = ''; $('#scene').appendChild(bg);
-    showIntro();
+    showTitle();
     requestAnimationFrame(frame);
   })();
 })();

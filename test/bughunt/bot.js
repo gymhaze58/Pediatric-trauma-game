@@ -46,7 +46,7 @@ module.exports = async function open(opts) {
       if (open && !q('#modalCard').children.length) out.push(['empty dialog', '']);
       if (open && ![...document.querySelectorAll('#modalCard button')].some(x => !x.disabled)) out.push(['dialog with no way out', q('#modalCard').innerText.slice(0, 80)]);
       if (!open && G.running && !G.ended && G.pauseDepth > 0 && !G.userPaused) out.push(['clock frozen with nothing on screen', 'depth ' + G.pauseDepth]);
-      if (!open && G.ended) out.push(['case over with nothing on screen', '']);
+      if (!open && G.ended && q('#front').hidden) out.push(['case over with nothing on screen', '']);
       if (open && G.running && !G.ended && !G.pauseDepth && !/Patient board|Patient/.test(q('#modalCard').innerText)) out.push(['clock running behind a dialog', q('#modalCard').innerText.slice(0, 80)]);
       const c = q('#modalCard'), cr = c.getBoundingClientRect(), sr = q('#stage').getBoundingClientRect();
       if (open && (cr.top < sr.top - 1 || cr.bottom > sr.bottom + 1 || c.scrollWidth > c.clientWidth + 2)) out.push(['dialog does not fit', q('#modalCard').innerText.slice(0, 60)]);
@@ -143,7 +143,7 @@ module.exports = async function open(opts) {
   b.press = async sel => { try { await page.click(sel, { timeout: 700 }); await b.pause(30); return true; } catch (e) { if (await b.modal()) await b.answer('random'); return false; } };
   b.start = async (id, tier) => {
     b.at = id + ' ' + tier; b.trail = [];
-    await page.click(`[data-tier="${tier}"]`); await page.click(`.pt[data-case="${id}"]`); await b.pause(b.realtime ? 1200 : 350); await b.check();
+    await page.click(`[data-tier="${tier}"]`); await page.click(`.fs-case[data-case="${id}"]`); await b.pause(b.realtime ? 1200 : 350); await b.check();
     const x = await b.ev(() => ({ t: Game.t, harms: Game.harms.length, done: Object.keys(Game.done).length, tier: Game.tier, tasks: Game.tasks.length, log: document.querySelectorAll('#log .log-line').length, bub: document.querySelectorAll('#bubbles .bubble').length, tag: document.querySelector('#caseTag').textContent, ban: document.querySelector('#banner').hidden, tools: document.querySelectorAll('.tool').length }));
     if (x.t || x.harms || x.done || x.tasks || x.log || x.bub || !x.ban || x.tier !== tier || x.tag.toLowerCase().indexOf(tier) < 0) await b.issue('left over from the last case', JSON.stringify(x));
     await page.click('text=Take over care'); await b.pause(60); await b.check();
@@ -173,8 +173,8 @@ module.exports = async function open(opts) {
     await page.locator('#modalCard').evaluate(c => { c.scrollTop = c.scrollHeight; }); await b.check();
     return Object.assign({ end }, r);
   };
-  b.toBoard = async () => { await page.click('#modalCard .btn:has-text("Next patient")'); await b.pause(60); if (await b.modal() !== 'Patient board') await b.issue('board did not open', ''); await b.check(); };
-  b.begin = async () => { await page.goto(URL, { waitUntil: 'load' }); await b.pause(200); await page.click('text=Go to the patient board'); await b.pause(60); };
+  b.toBoard = async () => { await page.click('#modalCard .btn:has-text("Next patient")'); await b.pause(60); if (await b.modal() || !(await page.locator('.fs-panel').count())) await b.issue('case menu did not open', ''); await b.check(); };
+  b.begin = async () => { await page.goto(URL, { waitUntil: 'load' }); await b.pause(200); await page.click('.fs-start'); await b.pause(60); };
   b.close = () => browser.close();
   return b;
 };

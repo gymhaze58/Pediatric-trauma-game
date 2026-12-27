@@ -192,14 +192,6 @@ table.tl td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 ol.top3 { margin: 6px 0 0; padding-left: 26px; font-size: 20.5px; line-height: 1.35; }
 ol.top3 li { margin-bottom: 6px; }
 /* ---------- level control on the board ---------- */
-.level { display: flex; align-items: center; gap: 16px; margin-top: 14px; }
-.level-head { font-family: var(--font-display); font-weight: 700; font-size: 17px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
-.seg { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-.seg button { background: #0e161e; border: 0; border-right: 1px solid var(--line); padding: 10px 22px; font-size: 20px; color: #b7c4cf; }
-.seg button:last-child { border-right: 0; }
-.seg button:hover { background: #142430; color: #fff; }
-.seg button.on { background: var(--accent); color: var(--accent-ink); }
-.seg button:focus-visible { outline-offset: -4px; outline-color: #fff; }
 
 /* ---------- debrief screen (read from the back of a room) ---------- */
 #modalCard.wide.debrief { width: 1840px; max-height: 1050px; padding: 24px 36px; }
@@ -222,15 +214,6 @@ ol.top3 li { margin-bottom: 6px; }
 .debrief .modal-actions { margin-top: 16px; }
 
 /* ---------- patient board and session summary ---------- */
-.board { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-top: 18px; }
-.pt { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; background: #101922; border: 1px solid var(--line); border-top: 6px solid var(--crit); border-radius: 8px; padding: 0 0 14px; overflow: hidden; }
-.pt:hover { border-color: var(--accent); background: #142430; }
-.pt img { width: 100%; height: 190px; object-fit: cover; display: block; margin-bottom: 8px; }
-.pt span { padding: 0 16px; }
-.pt-tag { font-family: var(--font-display); font-weight: 700; font-size: 17px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
-.pt-name { font-family: var(--font-display); font-weight: 700; font-size: 27px; line-height: 1.1; }
-.pt-line { font-size: 19px; line-height: 1.3; color: #d7e0e7; flex: 1; }
-.pt-wait { font-size: 17px; color: var(--muted); margin-top: 8px; }
 .pt-grade { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin-top: 4px; }
 .pt-grade.gA, .pt-grade.gB { color: var(--good); } .pt-grade.gC { color: var(--warn); } .pt-grade.gD, .pt-grade.gF { color: var(--crit); }
 table.tl.sum { margin-top: 12px; }
@@ -242,3 +225,38 @@ table.tl.sum td:first-child { white-space: nowrap; }
   #scene img, #scene canvas { transition: none; }
   #scene img.bleeding, #scene canvas.bleeding { animation: none; }
 }
+
+/* ---------- title screen and case menu: an 8-bit picture and lettering painted by js/front.js, four screen pixels to one ---------- */
+#front { position: absolute; inset: 0; z-index: 68; background: #1a1145; }
+#front[hidden] { display: none; }
+#front canvas { image-rendering: crisp-edges; image-rendering: pixelated; display: block; }
+#front > canvas { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+#front h1, #front p { margin: 0; }
+#front .fs-ui { position: absolute; inset: 0; }
+#front .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#front .px { position: relative; display: block; flex: none; }
+#front .fs-logo { position: absolute; left: 360px; top: 44px; width: 1200px; height: 352px; }
+#front button { border: 0; border-radius: 0; background: none; padding: 0; }
+#front button:focus-visible { outline: 4px solid #8ff5df; outline-offset: 4px; }
+#front .fs-start { position: absolute; left: 50%; top: 944px; transform: translateX(-50%); padding: 24px 60px; background: #d9293e; box-shadow: inset 0 8px 0 #ff7a7a, inset 0 -8px 0 #8c1738, 0 0 0 8px #160c33; animation: fsBlink 1.2s steps(1) infinite; }
+#front .fs-start:hover, #front .fs-start:focus-visible { background: #f0566a; animation: none; }
+#front .fs-start:active { transform: translate(-50%, 8px); }
+@keyframes fsBlink { 0%, 60% { filter: none; } 61%, 100% { filter: brightness(.72); } }
+#front .fs-panel { position: absolute; left: 52px; top: 36px; width: 1244px; padding: 28px 36px; background: rgba(22, 12, 51, .93); box-shadow: 0 0 0 8px #f0566a, 0 0 0 16px #160c33; }
+#front .fs-panel p { margin-top: 18px; }
+#front .fs-levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 22px; }
+#front .fs-level { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px 18px; background: #2b1860; box-shadow: inset 0 0 0 4px #472076; }
+#front .fs-level:hover { box-shadow: inset 0 0 0 4px #ffe98f; }
+#front .fs-level.on { background: #1f6f7c; box-shadow: inset 0 0 0 4px #8ff5df; }
+#front .fs-cases { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; }
+#front .fs-case { display: flex; align-items: center; gap: 22px; padding: 11px 20px 11px 24px; text-align: left; background: #2b1860; box-shadow: inset 0 0 0 4px #472076; }
+#front .fs-case:hover, #front .fs-case:focus-visible { background: #472076; box-shadow: inset 0 0 0 4px #ffe98f; }
+#front .fs-num { width: 44px; flex: none; }
+#front .fs-thumb { width: 126px; height: 91px; flex: none; box-shadow: 0 0 0 4px #160c33; }
+#front .fs-who { flex: 1; display: flex; flex-direction: column; gap: 11px; }
+#front .fs-grade { flex: none; display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
+#front .fs-foot { display: flex; gap: 14px; margin-top: 22px; }
+#front .fs-btn { padding: 16px 20px; background: #2b1860; box-shadow: inset 0 0 0 4px #70277f; }
+#front .fs-btn.main { background: #1f6f7c; box-shadow: inset 0 0 0 4px #8ff5df; }
+#front .fs-btn:hover { box-shadow: inset 0 0 0 4px #ffe98f; }
+@media (prefers-reduced-motion: reduce) { #front .fs-start { animation: none; } }

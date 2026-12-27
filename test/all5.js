@@ -9,13 +9,13 @@ const T = process.env.TIER || 'hard';
   page.on('pageerror', e => errs.push('PAGEERROR: ' + e.message));
   page.on('response', r => { if (r.status() >= 400) errs.push(r.status() + ' ' + r.url()); });
   await page.goto('http://localhost:8765/index.html', { waitUntil: 'load' });
-  await page.click('text=Go to the patient board');
+  await page.click('.fs-start');
   await page.click('[data-tier="' + (process.env.TIER || 'hard') + '"]');
   await page.waitForTimeout(400); await page.screenshot({ path: 'shots/all5_board_' + T + '.png' });
-  const ids = await page.$$eval('.pt', l => l.map(x => x.dataset.case));
-  console.log('board:', ids.join(' '));
+  const ids = await page.$$eval('.fs-case', l => l.map(x => x.dataset.case));
+  console.log('menu:', ids.join(' '));
   for (let n = 0; n < ids.length; n++) {
-    await page.click(`.pt[data-case="${ids[n]}"]`);
+    await page.click(`.fs-case[data-case="${ids[n]}"]`);
     await page.click('text=Take over care');
     await page.waitForTimeout(1500);
     const lim = await page.evaluate(() => ({ t: Game.t, harms: Game.harms.length, v: Object.assign({}, Game.state.v), layers: Game.anim ? Game.anim.channels.length : 0 }));
@@ -35,7 +35,7 @@ const T = process.env.TIER || 'hard';
     const s = await page.evaluate(() => Game.lastScore && Game.lastScore.total + ' ' + Game.lastScore.grade);
     console.log(ids[n], 'start t', lim.t.toFixed(1), 'hr', Math.round(lim.v.hr), 'harms', lim.harms, 'channels', lim.layers, '| score', s);
     if (n < ids.length - 1) await page.click('#modalCard button:has-text("Next patient")');
-    else await page.click('#modalCard button:has-text("Session summary")');
+    else await page.click('button:visible:has-text("Session summary")');
     await page.waitForTimeout(300);
   }
   await page.screenshot({ path: 'shots/all5_summary_' + T + '.png' });

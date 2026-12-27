@@ -85,7 +85,7 @@ const plan = (id, tier) => [].concat(...PLAN[id].map(x => x === 'SEC' ? (tier ==
     }
   }
   try {                                                        // the summary must agree with what was played
-    b.at = 'summary'; await b.page.click('#modalCard .btn:has-text("Session summary")'); await b.pause(80); await b.check();
+    b.at = 'summary'; await b.page.click('.fs-btn:has-text("Session summary")'); await b.pause(80); await b.check();
     const rows = await b.ev(() => [...document.querySelectorAll('table.sum tr')].slice(1).map(r => [...r.children].map(c => c.textContent)));
     for (const o of out) { const r = rows.find(x => x[0].includes('Case ' + o.id.slice(4))); if (!r || r[2].toLowerCase() !== o.tier || r[3] !== o.S.grade || +r[4] !== o.S.total) await b.issue('summary does not match', o.id + ' ' + JSON.stringify(r)); }
   } catch (e) { await b.issue('summary failed', e.message.split('\n')[0]); }

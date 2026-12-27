@@ -22,7 +22,7 @@ const plays = {
     await t.drop('blanket', 'abdomen'); await t.adv(15); await t.page.waitForTimeout(700); await t.shot('treated'); await t.vit('treated');
     await t.act('dispo_picu'); await t.finish(Q);
     await t.page.click('text=Session summary'); await t.page.waitForTimeout(200); await t.shot('summary');
-    await t.page.click('text=Back to the patient board'); await t.page.waitForTimeout(300); await t.shot('board');
+    await t.page.click('text=Back to the case menu'); await t.page.waitForTimeout(300); await t.shot('board');
   },
   late: async t => {                 // tries to intubate after the airway has closed; needle rescue
     await t.adv(5); await t.act('scan'); await t.act('airway'); await t.adv(100); await t.act('breathing'); await t.act('circ'); await t.adv(107); await t.vit();

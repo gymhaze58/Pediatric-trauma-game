@@ -32,7 +32,7 @@
         <button type="button" id="btnMute">Mute</button>
         <button type="button" id="btnEnd">End case</button>
         <button type="button" id="btnRestart">Restart</button>
-        <button type="button" id="btnBoard">Patients</button>
+        <button type="button" id="btnBoard">Case menu</button>
         <button type="button" id="btnFull">Full screen</button>
       </div>
     </header>
@@ -59,6 +59,7 @@
     <div id="ghost" hidden><img alt=""></div>
     <div id="banner" hidden></div>
     <div id="pauseVeil" hidden><div>Paused</div></div>
+    <div id="front" hidden><canvas aria-hidden="true"></canvas><div class="fs-ui"></div></div>
     <div id="modal" hidden><div id="modalCard"></div></div>
   </div>
 </div>
@@ -77,6 +78,7 @@
 <script src="js/tiers/case3.js"></script>
 <script src="js/tiers/case4.js"></script>
 <script src="js/tiers/case5.js"></script>
+<script src="js/front.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>
