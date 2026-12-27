@@ -475,7 +475,7 @@
   try { session = JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch (e) { /* storage not allowed here */ }
   function saveSession() { try { sessionStorage.setItem(KEY, JSON.stringify(session)); } catch (e) { /* kept in memory only */ } }
   function played() { return ORDER.filter(function (id) { return session[id]; }); }
-  // the level picked in the menu, kept like the results; "Clear results" leaves it alone
+  // the level picked last, kept like the results: a keyboard starts on it when the next case asks. "Clear results" leaves it alone
   var LEVEL_KEY = 'trauma-tier', NAMES = window.TIERS.names, level = 'medium';
   try { level = NAMES[sessionStorage.getItem(LEVEL_KEY)] ? sessionStorage.getItem(LEVEL_KEY) : level; } catch (e) { /* storage not allowed here */ }
   function levelName(x) { return NAMES[x.tier || 'hard']; }
@@ -492,14 +492,13 @@
     }
     btns.push({ label: 'How to play', fn: showIntro }, { label: 'Title screen', fn: showTitle });
     window.FrontScreen.menu({
-      levels: Object.keys(NAMES).map(function (k) { return { id: k, name: NAMES[k], players: window.TIERS.players[k] }; }),
+      levels: Object.keys(NAMES).map(function (k) { return { id: k, name: NAMES[k] }; }),
       level: level,
-      onLevel: function (k) { level = k; try { sessionStorage.setItem(LEVEL_KEY, k); } catch (e) { /* kept in memory only */ } },
       cases: ORDER.map(function (id, i) {
         var got = session[id];
         return { id: id, number: i + 1, who: CASES[id].subtitle, line: CASES[id].boardLine, thumb: 'assets/thumb_' + id + '.jpg', grade: got && got.grade, gradeLevel: got && levelName(got) };
       }),
-      onCase: loadCase,
+      onPick: function (id, k) { level = k; try { sessionStorage.setItem(LEVEL_KEY, k); } catch (e) { /* kept in memory only */ } loadCase(id); },
       buttons: btns
     });
   }

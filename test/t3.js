@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
   await page.goto('http://localhost:8765/index.html', { waitUntil: 'load' });
   await page.waitForTimeout(600);
   await page.screenshot({ path: 'shots/tray_intro.png' });
-  await page.click('.fs-start'); await page.click('[data-tier="hard"]'); await page.click('.fs-case[data-case="case1"]'); await page.waitForTimeout(500); await page.click('text=Take over care');
+  await page.click('.fs-start'); await page.click('.fs-case[data-case="case1"]'); await page.click('[data-tier="hard"]'); await page.waitForTimeout(500); await page.click('text=Take over care');
   const groups = await page.$$eval('.tray-tab', els => els.map(e => e.dataset.group));
   let total = 0;
   for (const g of groups) {

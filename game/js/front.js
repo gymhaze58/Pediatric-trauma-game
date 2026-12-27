@@ -59,7 +59,7 @@
 
   /* ---- the sky: ten colors, dithered into each other, and the sun going down behind the towers */
   var SKY = ['#1a1145', '#2b1860', '#472076', '#70277f', '#a23079', '#d3436c', '#f0655b', '#fa8e4f', '#ffbd58', '#ffe08a'];
-  var SX = 60, SUN = { x: 240 + SX, y: 140, r: 46 };       // SX: extra sky on the left, seen when the view moves to the menu
+  var SX = 60, SUN = { x: 352 + SX, y: 134, r: 48 };       // SX: extra sky on the left, seen when the view moves to the menu
   var skyLayer = layer(W + SX);
   (function () {
     var g = skyLayer.getContext('2d'), x, y;
@@ -145,35 +145,105 @@
     old(-190, 54, 184, CONC); old(-132, 40, 192, BRICK, true); old(-88, 60, 178, STONE); old(-26, 40, 190, BRICK, true); old(18, 46, 172, STONE); old(68, 40, 188, BRICK, true); old(100, 40, 196, CONC);
     old(338, 44, 194, CONC); old(376, 56, 176, STONE); old(434, 46, 188, BRICK, true); old(484, 58, 180, CONC); old(546, 44, 192, STONE); old(594, 60, 184, BRICK, true);
 
-    /* The Tower: a white five-story "butterfly" of rounded wings on a broad rectangular base */
-    var cx = 240 + FX, R = 37, WHITE = ['#fffaf0', '#f7e4dc', '#dcbfcb', '#b093b4', '#806a9b'], GLASS = ['#2b3f73', '#3f6594', '#22305f'];
-    function wing(mid, top, floors, turn) {
-      for (var dx = -R; dx < R; dx++) {
-        var a = Math.asin((dx + 0.5) / R), n = Math.cos(a - turn), tone = n > 0.93 ? 0 : n > 0.74 ? 1 : n > 0.46 ? 2 : n > 0.12 ? 3 : 4, px0 = mid + dx;
-        var drop = Math.round((1 - Math.cos(a)) * 2);                                 // the roof line bends away
-        rect(g, WHITE[tone], px0, top + drop, 1, floors * 9 + 4 - drop);
-        for (var f = 0; f < floors; f++) {
-          var col = Math.floor((a + 1.571) * 7.2 + f * 2.3), pane = (col * 7 + f * 5) % 11, y0 = top + 5 + f * 9 + (f === 0 ? Math.min(1, drop) : 0);
-          if (pane < 3) continue;                                                   // white panels, staggered from floor to floor
-          var lit = (col * 13 + f * 29) % 17 < 4; rect(g, lit ? '#ffd77a' : GLASS[tone > 2 ? 2 : pane % 2], px0, y0, 1, 4); if (!lit && tone < 3) rect(g, '#86a9c6', px0, y0, 1, 1);
-          if (lit && (col + f) % 5 === 0) roomLights.push([px0, y0, 1, 4, GLASS[0]]);
+    /* The Tower, traced from an aerial photo: a white butterfly of rounded wings with ribbon windows, a green recessed
+     * floor under it, a second curved block below that sweeps back to a glazed portal, and a steel screen on the planted roof.
+     * u, v are the photo's coordinates; P puts them on the picture. Every wall is painted column by column between two curves. */
+    var cx = 240 + FX, WHITE = ['#fffaf0', '#f8e6de', '#e3c6cf', '#bd9fbd', '#8d76a6'], PANE = ['#2b3f73', '#22305f'];
+    function X(u) { return cx + (u - 715) * 0.136; }
+    function Y(v) { return 229 + (v - 1300) * 0.1085; }
+    function curve(pts) {                                                           // a smooth line through the points
+      var m = pts.map(function (p, i) { var a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)]; return (b[1] - a[1]) / (b[0] - a[0]); });
+      return function (u) {
+        if (u <= pts[0][0]) return pts[0][1];
+        for (var i = 1; i < pts.length; i++) if (u <= pts[i][0]) {
+          var a = pts[i - 1], b = pts[i], h = b[0] - a[0], t = (u - a[0]) / h, q = 1 - t;
+          return a[1] * (1 + 2 * t) * q * q + m[i - 1] * h * t * q * q + b[1] * t * t * (3 - 2 * t) - m[i] * h * t * t * q;
         }
-        rect(g, WHITE[Math.min(4, tone + 2)], px0, top + floors * 9 + 4, 1, 1);
+        return pts[pts.length - 1][1];
+      };
+    }
+    function shape(c, pts) {                                                        // a filled outline with hard pixel edges
+      var p = pts.map(function (q) { return [X(q[0]), Y(q[1])]; }), ys = p.map(function (q) { return q[1]; });
+      for (var y = Math.floor(Math.min.apply(null, ys)); y <= Math.max.apply(null, ys); y++) {
+        var hit = [];
+        p.forEach(function (a, i) { var b = p[(i + 1) % p.length], m = y + 0.5; if ((a[1] <= m) !== (b[1] <= m)) hit.push(a[0] + (m - a[1]) / (b[1] - a[1]) * (b[0] - a[0])); });
+        hit.sort(function (a, b) { return a - b; });
+        for (var i = 0; i + 1 < hit.length; i += 2) rect(g, c, hit[i], y, Math.round(hit[i + 1]) - Math.round(hit[i]), 1);
       }
     }
-    var top = 136, base = 186;
-    rect(g, '#8a76a4', cx - 34, top - 11, 68, 14); rect(g, '#c4adc4', cx - 34, top - 11, 68, 1); rect(g, '#66548a', cx + 20, top - 10, 14, 12);   // roof plant with the name on it
-    letters(g, 'RUSH', cx - 11, top - 9, 1, '#0c5a40'); letters(g, 'RUSH', cx - 12, top - 9, 1, '#8dffc4');
-    rect(g, '#53407a', cx - 14, top + 4, 28, base - top - 4); for (y = top + 8; y < base; y += 9) { rect(g, '#2b3f73', cx - 12, y, 24, 5); rect(g, '#5e86ab', cx - 12, y, 24, 1); for (i = 0; i < 3; i++) if (rnd() < 0.6) rect(g, '#ffd77a', cx - 9 + i * 7, y + 1, 3, 4); }   // the waist between the wings
-    wing(cx - 46, top, 5, -0.55); wing(cx + 46, top, 5, 0.15);
-    rect(g, '#3a2b5e', cx - 80, base - 1, 160, 3);                                  // shadow where the wings meet the base
-    var bl = cx - 97, bw = 194; rect(g, '#f7e4dc', bl, base + 1, bw, ROAD - base - 1); rect(g, '#fffaf0', bl, base + 1, bw, 2); rect(g, '#dcbfcb', bl + 128, base + 3, 66, ROAD - base - 3); rect(g, '#b093b4', bl + bw - 4, base + 3, 4, ROAD - base - 3);
-    for (i = 0; i < 3; i++) { y = base + 6 + i * 9; for (x = bl + 4; x < bl + bw - 5;) { var w = 4 + Math.floor(rnd() * 12); w = Math.min(w, bl + bw - 5 - x); var on = rnd() < 0.3; rect(g, on ? '#ffd77a' : '#33527f', x, y, w, 4); if (!on) rect(g, '#86a9c6', x, y, w, 1); else if (w < 9) roomLights.push([x, y, w, 4, '#33527f']); x += w + 1 + Math.floor(rnd() * 3); } }
-    rect(g, '#ffe7a0', bl + 6, ROAD - 9, bw - 12, 7); for (x = bl + 6; x < bl + bw - 6; x += 7) rect(g, '#a9718a', x, ROAD - 9, 1, 7);              // the lobby, lit
-    rect(g, '#c8283c', cx - 30, ROAD - 12, 61, 9); rect(g, '#ff6a6a', cx - 30, ROAD - 12, 61, 1); letters(g, 'EMERGENCY', cx - 26, ROAD - 11, 1, '#fff6ee');
-    rect(g, '#fff6ee', cx - 30, ROAD - 3, 2, 3); rect(g, '#fff6ee', cx + 29, ROAD - 3, 2, 3);
+    function columns(from, to, paintColumn) { for (var x = Math.round(X(from)); x < Math.round(X(to)); x++) paintColumn(x, (x + 0.5 - cx) / 0.136 + 715); }
+    /** A white wall from line `top` to line `low`, `floors` ribbons of windows, `tone(u)` 0 (lit) to 4 (shade). */
+    function wall(from, to, top, low, floors, first, tone) {
+      var ribbons = [], f, run = 0, last = null;
+      for (f = 0; f < floors; f++) { var list = [], s = -rnd() * 60; while (s < 1700) { var len = 60 + rnd() * 130; list.push([s, s + len, rnd() < 0.27]); s += len + 15; } ribbons.push(list); }
+      columns(from, to, function (x, u) {
+        var a = Y(top(u)), b = Y(low(u)), k = tone(u, 0), h = (b - a) / (floors + first); if (last !== null) run += Math.sqrt(54 + Math.pow((top(u) - last), 2) * 0.35); last = top(u);
+        rect(g, WHITE[k], x, a, 1, Math.round(b) - Math.round(a)); rect(g, WHITE[Math.max(0, k - 1)], x, a, 1, 1); rect(g, WHITE[Math.min(4, k + 1)], x, Math.round(b) - 1, 1, 1);
+        ribbons.forEach(function (list, n) {
+          var y = Math.round(a + h * (n + first)), tall = h > 6.2 ? 3 : 2;
+          list.forEach(function (w) { if (run < w[0] || run >= w[1]) return; var dark = tone(u, y) > 2; rect(g, w[2] ? '#ffd77a' : PANE[dark ? 1 : 0], x, y, 1, tall); if (!w[2] && !dark) rect(g, '#5e86ab', x, y, 1, 1); if (w[2] && n % 2) roomLights.push([x, y, 1, tall, PANE[0]]); });
+        });
+      });
+    }
+    function steps(list) { return function (u) { var t = list[0][1]; list.forEach(function (s) { if (u >= s[0]) t = s[1]; }); return t; }; }
+
+    // the ground: a plaza with planting beds and the drive, rising to the back as it does from the air
+    shape('#5b4a78', [[-10, 1310], [-10, 900], [1100, 780], [1380, 760], [1450, 860], [1500, 1310]]);
+    shape('#7c6a94', [[740, 1310], [830, 1020], [1000, 900], [1330, 790], [1400, 800], [1420, 870], [1180, 1000], [1010, 1160], [960, 1310]]);
+    shape('#2c4a45', [[800, 1310], [820, 1130], [900, 1040], [990, 1010], [1040, 1040], [960, 1150], [920, 1310]]); shape('#3d6a52', [[828, 1130], [905, 1048], [985, 1020], [1020, 1042], [940, 1090]]);
+    shape('#2c4a45', [[950, 960], [1140, 860], [1240, 850], [1200, 910], [1060, 980]]); shape('#3d6a52', [[985, 945], [1140, 868], [1220, 860], [1100, 905]]);
+    shape('#37634f', [[1010, 1310], [1050, 1160], [1200, 1020], [1400, 920], [1470, 960], [1500, 1310]]); shape('#4b7d58', [[1060, 1165], [1205, 1032], [1395, 935], [1440, 960], [1250, 1050], [1110, 1200]]);
+    [[1130, 1090], [1260, 1000], [1385, 925], [1180, 1230], [1330, 1130], [1450, 1060]].forEach(function (t) { var x = Math.round(X(t[0])), y = Math.round(Y(t[1])) - 11; rect(g, '#1a1030', x + 3, y + 7, 2, 5); rect(g, '#23473f', x, y + 1, 8, 6); rect(g, '#23473f', x + 1, y, 6, 8); rect(g, '#4f8a5a', x + 1, y + 1, 4, 2); rect(g, '#7cb46a', x + 2, y, 2, 1); });
+
+    // the left side below the wing: terrace, glass front, curved wall
+    shape('#38295a', [[100, 600], [530, 640], [530, 1240], [100, 1240]]);
+    shape('#d8b3a6', [[95, 600], [160, 575], [530, 610], [530, 780], [320, 668], [215, 655]]); shape('#a07a92', [[330, 640], [530, 640], [530, 775], [470, 735]]);
+    columns(195, 530, function (x, u) { var shade = u > 325; rect(g, shade ? '#2f5a50' : '#6fae7c', x, Y(545), 1, 9); if (!shade && x % 3 === 0) rect(g, '#a5d69a', x, Y(545), 1, 9); });
+    rect(g, WHITE[1], X(155), Y(545), 2, 9);
+    shape('#d9c0c8', [[30, 760], [140, 700], [140, 1240], [30, 1240]]);
+    columns(140, 322, function (x, u) { var a = Math.round(Y(725 - (u - 140) * 0.33)), n = x - Math.round(X(140)); rect(g, '#33527f', x, a, 1, Y(1080) - a); for (var y = a; y < Y(1080); y++) if ((y - a) % 6 === 0 || (n + (Math.floor((y - a) / 6) % 2) * 2) % 4 === 0) rect(g, '#b9d3d8', x, y, 1, 1); else if ((n * 5 + y) % 23 < 3) rect(g, '#ffd77a', x, y, 1, 1); rect(g, WHITE[1], x, a - 1, 1, 1); });
+    wall(320, 534, curve([[320, 662], [380, 672], [460, 720], [534, 800]]), curve([[320, 990], [400, 1030], [534, 1090]]), 3, 0.7, steps([[320, 1], [400, 2], [470, 3]]));
+
+    // the older low building in front, with the signs
+    (function () { var x = Math.round(X(-15)), w = Math.round(X(545)) - x, y = 192, k; rect(g, WHITE[1], x, y, w, ROAD - y); rect(g, WHITE[0], x, y, w, 2); rect(g, WHITE[3], x + w - 3, y + 2, 3, ROAD - y - 2);
+      rect(g, '#33527f', x + 4, y + 5, w - 10, 7); for (k = 0; k * 6 < w - 10; k++) { if (rnd() < 0.4) rect(g, '#ffd77a', x + 5 + k * 6, y + 5, 5, 7); rect(g, WHITE[1], x + 4 + k * 6, y + 5, 1, 7); }
+      rect(g, '#0c5a40', x + Math.round(w / 2) - 14, y + 3, 27, 11); letters(g, 'RUSH', x + Math.round(w / 2) - 12, y + 5, 1, '#8dffc4');
+      rect(g, '#ffe7a0', x + 4, ROAD - 10, w - 10, 8); for (k = x + 4; k < x + w - 7; k += 7) rect(g, '#a9718a', k, ROAD - 10, 1, 8);
+      k = x + Math.round(w / 2) - 30; rect(g, '#c8283c', k, ROAD - 20, 59, 10); rect(g, '#ff6a6a', k, ROAD - 20, 59, 1); letters(g, 'EMERGENCY', k + 3, ROAD - 18, 1, '#fff6ee'); })();
+
+    // the lower block: a rounded front that sweeps back to the right
+    [[590, 1300], [716, 1290], [965, 960]].forEach(function (c) { rect(g, '#6b5788', X(c[0]) - 1, Y(c[1] - 110), 2, Y(c[1]) - Y(c[1] - 110)); });
+    shape('#1b1132', [[1040, 780], [1320, 700], [1320, 800], [1080, 880]]);
+    [1120, 1165, 1230].forEach(function (u) { rect(g, '#6b5788', X(u), Y(720), 1, 12); });
+    var lowTop = curve([[528, 800], [545, 850], [590, 880], [640, 890], [690, 882], [740, 855], [800, 785], [850, 705], [900, 625], [940, 585], [1000, 562], [1100, 535], [1200, 510], [1345, 468]]);
+    wall(1040, 1345, lowTop, function (u) { return lowTop(u) + 72; }, 0, 1, steps([[0, 0]]));
+    columns(1080, 1296, function (x, u) { var a = Math.round(Y(603 - (u - 1080) * 0.27)), n = x - Math.round(X(1080)), low = Math.round(Y(745 - (u - 1080) * 0.27)); rect(g, '#33527f', x, a, 1, low - a); for (var y = a; y < low; y++) if ((y - a) % 5 === 0 || (n + (Math.floor((y - a) / 5) % 2) * 2) % 4 === 0) rect(g, '#b9d3d8', x, y, 1, 1); else if ((n * 7 + y * 3) % 29 < 6) rect(g, '#ffd77a', x, y, 1, 1); rect(g, WHITE[0], x, low, 1, 2); });
+    wall(528, 1062, lowTop, curve([[528, 1150], [545, 1200], [590, 1236], [640, 1246], [690, 1236], [740, 1195], [790, 1110], [840, 1000], [890, 915], [940, 882], [1062, 850]]), 4, 0.85, steps([[528, 2], [545, 1], [575, 0], [700, 1], [770, 2], [905, 1], [960, 0]]));
+    shape(WHITE[1], [[1042, 640], [1084, 625], [1084, 902], [1042, 912]]); shape(WHITE[2], [[1072, 628], [1086, 625], [1086, 900], [1072, 906]]);
+    shape(WHITE[0], [[1312, 480], [1347, 470], [1347, 780], [1312, 792]]); shape(WHITE[2], [[1334, 480], [1348, 470], [1348, 780], [1334, 785]]);
+
+    // the recessed floor: a terrace, green glass and white columns
+    var upLow = curve([[524, 725], [545, 758], [590, 782], [640, 790], [690, 780], [740, 745], [800, 675], [850, 600], [900, 528], [940, 498], [1000, 482], [1100, 456], [1200, 430], [1300, 405], [1340, 385]]);
+    columns(534, 1330, function (x, u) { var a = Math.round(Y(upLow(u) - 20)), b = Math.round(Y(lowTop(u))); rect(g, '#e0b8a4', x, a, 1, b - a); });
+    columns(590, 1256, function (x, u) { var a = Math.round(Y(upLow(u) - 20)), b = Math.round(Y(u < 740 ? 822 + (u - 590) * 0.04 : lowTop(u) - 26)); rect(g, u < 690 ? '#2f5a50' : u < 900 ? '#4f8f66' : '#7dbd84', x, a, 1, b - a); if (u > 740 && x % 4 === 0) rect(g, '#a5d69a', x, a, 1, b - a); });
+    [580, 708, 1284].forEach(function (u) { var a = Y(upLow(u) - 10); rect(g, WHITE[1], X(u), a, 2, Y(lowTop(u) - 14) - a); });
+
+    // the butterfly: the wing on the left, the round front and the wing on the right, with their planted roofs
+    shape(WHITE[1], [[88, 262], [92, 235], [135, 215], [300, 190], [480, 168], [540, 170], [540, 275], [88, 275]]); shape('#7f9a5c', [[205, 256], [300, 216], [420, 200], [500, 200], [500, 258]]); shape('#a3b86c', [[215, 254], [300, 224], [390, 214], [330, 254]]);
+    wall(88, 526, curve([[88, 252], [105, 264], [160, 270], [300, 268], [526, 262]]), curve([[88, 515], [105, 540], [160, 551], [526, 551]]), 5, 0.95, function (u, y) { var v = 1300 + ((y || Y(300)) - 229) / 0.1085; return u < 105 ? 2 : u < 130 ? 1 : v > 551 - (u - 330) * 1.35 && y ? 3 : 0; });
+    columns(330, 526, function (x, u) { for (var y = Math.round(Y(551 - (u - 330) * 1.35)); y < Math.round(Y(551)); y++) { g.globalAlpha = 0.5; rect(g, '#6a5490', x, y, 1, 1); g.globalAlpha = 1; } });   // the shadow of the round front
+    var upTop = curve([[524, 372], [545, 398], [590, 415], [640, 420], [690, 413], [740, 392], [800, 347], [850, 300], [900, 258], [940, 234], [1000, 218], [1100, 195], [1200, 171], [1300, 152], [1340, 150]]);
+    shape(WHITE[1], [[524, 380], [518, 262], [500, 215], [700, 160], [960, 128], [1100, 122], [1260, 124], [1325, 134], [1340, 152], [1300, 165], [1100, 210], [940, 250], [850, 315], [740, 405], [640, 432], [545, 412]]);
+    shape('#7f9a5c', [[572, 270], [584, 350], [620, 374], [670, 376], [730, 354], [790, 306], [850, 254], [910, 216], [980, 200], [1225, 162], [1190, 146], [960, 146]]); shape('#a3b86c', [[600, 280], [620, 345], [690, 345], [790, 275], [880, 215], [960, 185], [800, 220]]);
+    wall(524, 1340, upTop, upLow, 5, 0.95, steps([[524, 2], [542, 1], [572, 0], [705, 1], [765, 2], [905, 1], [960, 0], [1300, 1], [1326, 2]]));
+
+    // the steel screen round the roof plant, with the name on it
+    var ring = curve([[528, 190], [545, 200], [620, 200], [720, 188], [860, 155], [970, 108]]), ringLow = curve([[528, 232], [560, 262], [620, 272], [700, 266], [840, 232], [970, 180]]);
+    shape('#d9cfe0', [[528, 192], [545, 158], [640, 112], [780, 76], [880, 66], [940, 86], [970, 110], [860, 160], [720, 195], [560, 205]]); shape('#6d5f8a', [[560, 188], [640, 130], [790, 94], [880, 84], [935, 104], [850, 145], [720, 178], [600, 196]]); shape('#a99fb8', [[640, 178], [660, 140], [800, 108], [885, 110], [860, 135], [720, 172]]);
+    columns(528, 972, function (x, u) { var a = Math.round(Y(ring(u))), b = Math.round(Y(ringLow(u))); rect(g, u < 560 || u > 940 ? '#77699a' : x % 3 ? '#a99fbf' : '#8c80a8', x, a, 1, b - a); rect(g, '#efe6ee', x, a, 1, 1); rect(g, '#5a4c7c', x, b, 1, 1); });
+
     // trees
-    for (i = 0; i < 44; i++) { x = Math.floor(i * near.width / 44 + rnd() * 10); if (x > cx - 104 && x < cx + 98) continue; y = ROAD - 9 - Math.floor(rnd() * 5); rect(g, '#1a1030', x + 3, y + 6, 2, ROAD - y - 6); rect(g, '#23473f', x, y + 1, 8, 6); rect(g, '#23473f', x + 1, y, 6, 8); rect(g, '#4f8a5a', x + 1, y + 1, 4, 2); rect(g, '#7cb46a', x + 2, y, 2, 1); }
+    for (i = 0; i < 44; i++) { x = Math.floor(i * near.width / 44 + rnd() * 10); if (x > cx - 108 && x < cx + 100) continue; y = ROAD - 9 - Math.floor(rnd() * 5); rect(g, '#1a1030', x + 3, y + 6, 2, ROAD - y - 6); rect(g, '#23473f', x, y + 1, 8, 6); rect(g, '#23473f', x + 1, y, 6, 8); rect(g, '#4f8a5a', x + 1, y + 1, 4, 2); rect(g, '#7cb46a', x + 2, y, 2, 1); }
     // the expressway
     rect(g, '#6d5a86', 0, ROAD, near.width, 2); rect(g, '#3d2f5c', 0, ROAD + 2, near.width, 1); rect(g, '#241a3c', 0, ROAD + 3, near.width, H - ROAD - 3);
     rect(g, '#2d2148', 0, 247, near.width, 1); for (x = 0; x < near.width; x += 16) rect(g, '#e8d6c0', x, 247, 8, 1); rect(g, '#f0b94e', 0, ROAD + 4, near.width, 1);
@@ -242,22 +312,17 @@
   }
 
   /* ------------------------------------------------------------ the case menu
-   * o: { levels: [{ id, name, players }], level, onLevel(id), cases: [{ id, number, who, line, thumb, grade, gradeLevel }], onCase(id), buttons: [{ label, fn }] } */
+   * o: { levels: [{ id, name }], level, cases: [{ id, number, who, line, thumb, grade, gradeLevel }], onPick(caseId, levelId), buttons: [{ label, fn }] }
+   * Clicking a case opens a small window that asks for the level; the level starts the case. */
   var GRADE = { A: '#7df0a8', B: '#7df0a8', C: '#ffd062', D: '#ff8a7a', F: '#ff8a7a' };
+  var shut = null;                     // closes the level window while it is open
   function menu(o) {
-    show('fs-on-menu', 1); go = null;
+    show('fs-on-menu', 1); go = null; shut = null;
     var box = el('div', 'fs-panel'), h = el('h1'); h.appendChild(px('Select a case', 6, '#ffe98f')); box.appendChild(h);
     var sub = el('p'); sub.appendChild(px('School bus crash. 5 children. 5 minutes each.', 3, '#f4b9b4')); box.appendChild(sub);
-    var seg = el('div', 'fs-levels'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Level');
-    o.levels.forEach(function (l) {
-      var b = button('fs-level', function () { o.onLevel(l.id); mark(l.id); }); b.dataset.tier = l.id;
-      b.appendChild(px(l.name, 4, '#fff6ee')); b.appendChild(px(l.players, 3, '#d9c4ea', 19)); seg.appendChild(b);
-    });
-    function mark(id) { Array.prototype.forEach.call(seg.children, function (b) { b.classList.toggle('on', b.dataset.tier === id); b.setAttribute('aria-pressed', String(b.dataset.tier === id)); }); }
-    mark(o.level); box.appendChild(seg);
     var list = el('div', 'fs-cases');
     o.cases.forEach(function (c) {
-      var b = button('fs-case', function () { o.onCase(c.id); }); b.dataset.case = c.id;
+      var b = button('fs-case', function () { askLevel(o, c, b, box); }); b.dataset.case = c.id;
       var n = el('span', 'fs-num'); n.appendChild(px(String(c.number), 8, '#ffe98f')); b.appendChild(n);
       var t = el('canvas', 'fs-thumb'), im = new Image(); t.width = 36; t.height = 26; t.setAttribute('aria-hidden', 'true');
       im.onload = function () { var s = im.width / 36, hh = Math.min(im.height, 26 * s); t.getContext('2d').imageSmoothingQuality = 'high'; t.getContext('2d').drawImage(im, 0, (im.height - hh) / 2, im.width, hh, 0, 0, 36, 26); }; im.src = c.thumb; b.appendChild(t);
@@ -271,13 +336,27 @@
     o.buttons.forEach(function (x) { var b = button('fs-btn' + (x.main ? ' main' : ''), x.fn); b.appendChild(px(x.label, 3, '#fff6ee')); foot.appendChild(b); });
     box.appendChild(foot); ui.appendChild(box);
   }
+  function askLevel(o, c, from, behind) {
+    var veil = el('div', 'fs-veil'), win = el('div', 'fs-window'), h = el('h2'), who = el('p'), row = el('div', 'fs-levels');
+    win.setAttribute('role', 'dialog'); win.setAttribute('aria-modal', 'true'); win.setAttribute('aria-label', 'Case ' + c.number + ': select difficulty');
+    h.appendChild(px('Case ' + c.number, 6, '#ffe98f')); win.appendChild(h);
+    who.appendChild(px('Select difficulty', 4, '#f4b9b4')); win.appendChild(who);
+    o.levels.forEach(function (l) { var b = button('fs-level', function () { o.onPick(c.id, l.id); }); b.dataset.tier = l.id; b.appendChild(px(l.name, 6, '#fff6ee')); row.appendChild(b); });
+    win.appendChild(row);
+    var back = button('fs-btn', function () { shut(); }); back.appendChild(px('Back', 3, '#fff6ee')); win.appendChild(back);
+    veil.appendChild(win); veil.addEventListener('click', function (ev) { if (ev.target === veil) shut(); });
+    shut = function () { shut = null; veil.remove(); behind.inert = false; from.focus(); };
+    behind.inert = true; ui.appendChild(veil);
+    (row.querySelector('[data-tier="' + o.level + '"]') || row.firstChild).focus();
+  }
 
   window.addEventListener('keydown', function (ev) {
     if (root.hidden || !document.querySelector('#modal').hidden) return;
     if (go && (ev.code === 'Enter' || ev.code === 'Space' || ev.code === 'NumpadEnter')) { ev.preventDefault(); if (!ev.repeat) go(); return; }
-    var step = ev.code === 'ArrowDown' ? 1 : ev.code === 'ArrowUp' ? -1 : 0;
-    if (step && !go) { var all = Array.prototype.slice.call(ui.querySelectorAll('.fs-case')), at = all.indexOf(document.activeElement); ev.preventDefault(); all[at < 0 ? (step > 0 ? 0 : all.length - 1) : (at + step + all.length) % all.length].focus(); }
+    if (shut && ev.code === 'Escape') { ev.preventDefault(); shut(); return; }
+    var step = ev.code === 'ArrowDown' || (shut && ev.code === 'ArrowRight') ? 1 : ev.code === 'ArrowUp' || (shut && ev.code === 'ArrowLeft') ? -1 : 0;
+    if (step && !go) { var all = Array.prototype.slice.call(ui.querySelectorAll(shut ? '.fs-level' : '.fs-case')), at = all.indexOf(document.activeElement); ev.preventDefault(); all[at < 0 ? (step > 0 ? 0 : all.length - 1) : (at + step + all.length) % all.length].focus(); }
   });
 
-  window.FrontScreen = { title: title, menu: menu, hide: function () { showing = false; root.hidden = true; ui.textContent = ''; go = null; }, shown: function () { return showing; } };
+  window.FrontScreen = { title: title, menu: menu, hide: function () { showing = false; root.hidden = true; ui.textContent = ''; go = shut = null; }, shown: function () { return showing; } };
 })();

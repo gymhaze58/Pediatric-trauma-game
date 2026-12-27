@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
   const errs = []; page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); }); page.on('pageerror', e => errs.push(e.message));
   await page.goto('http://localhost:8765/index.html', { waitUntil: 'load' }); await page.waitForTimeout(1500);
-  await page.click('.fs-start'); await page.click('[data-tier="hard"]'); await page.click('.fs-case[data-case="case1"]'); await page.waitForTimeout(500); await page.click('text=Take over care');
+  await page.click('.fs-start'); await page.click('.fs-case[data-case="case1"]'); await page.click('[data-tier="hard"]'); await page.waitForTimeout(500); await page.click('text=Take over care');
   const sync = await page.evaluate(() => new Promise(done => {
     const a = [], b = [], t0 = performance.now(); let frames = 0;
     (function f() { frames++; a.push(Game.anim.snapshot().breath); b.push(Game.mon.respPosition());

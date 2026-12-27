@@ -9,7 +9,7 @@ const which = process.argv[2] || 'ideal';
   page.on('pageerror', e => errs.push('PAGEERROR: ' + e.message));
   await page.goto('http://localhost:8765/index.html', { waitUntil: 'load' });
   await page.waitForTimeout(800);
-  await page.click('.fs-start'); await page.click('[data-tier="hard"]'); await page.click('.fs-case[data-case="case1"]'); await page.waitForTimeout(500);
+  await page.click('.fs-start'); await page.click('.fs-case[data-case="case1"]'); await page.click('[data-tier="hard"]'); await page.waitForTimeout(500);
   await page.click('text=Take over care');
   await page.evaluate(() => { Game.userPausedForTest = true; });
   const adv = s => page.evaluate(s => Game.advance(s), s);

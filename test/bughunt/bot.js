@@ -143,7 +143,7 @@ module.exports = async function open(opts) {
   b.press = async sel => { try { await page.click(sel, { timeout: 700 }); await b.pause(30); return true; } catch (e) { if (await b.modal()) await b.answer('random'); return false; } };
   b.start = async (id, tier) => {
     b.at = id + ' ' + tier; b.trail = [];
-    await page.click(`[data-tier="${tier}"]`); await page.click(`.fs-case[data-case="${id}"]`); await b.pause(b.realtime ? 1200 : 350); await b.check();
+    await page.click(`.fs-case[data-case="${id}"]`); await b.check(); await page.click(`[data-tier="${tier}"]`); await b.pause(b.realtime ? 1200 : 350); await b.check();
     const x = await b.ev(() => ({ t: Game.t, harms: Game.harms.length, done: Object.keys(Game.done).length, tier: Game.tier, tasks: Game.tasks.length, log: document.querySelectorAll('#log .log-line').length, bub: document.querySelectorAll('#bubbles .bubble').length, tag: document.querySelector('#caseTag').textContent, ban: document.querySelector('#banner').hidden, tools: document.querySelectorAll('.tool').length }));
     if (x.t || x.harms || x.done || x.tasks || x.log || x.bub || !x.ban || x.tier !== tier || x.tag.toLowerCase().indexOf(tier) < 0) await b.issue('left over from the last case', JSON.stringify(x));
     await page.click('text=Take over care'); await b.pause(60); await b.check();

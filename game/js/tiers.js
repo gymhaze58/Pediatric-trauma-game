@@ -8,7 +8,6 @@
  */
 window.TIERS = {
   names: { easy: 'Easy', medium: 'Medium', hard: 'Hard' },
-  players: { easy: 'Medical students', medium: 'Pediatric residents', hard: 'Senior residents and attendings' },
   // equipment and orders a tier shows, in the order they appear. Every case shows the same list.
   common: {
     easy: {
