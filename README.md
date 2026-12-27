@@ -7,4 +7,4 @@ Browser game for teaching residents the pediatric primary and secondary survey (
 - `spec/`: approved case blueprints, and the code, art and difficulty level specs.
 - `tools/`: scripts that install new art.
 
-Tags such as `v2026-12-26` mark saved versions. The Blender source files are not here because several are over GitHub's 100 MB file limit.
+Each saved version is one commit, with its date in the message. The Blender source files are not here because several are over GitHub's 100 MB file limit.
