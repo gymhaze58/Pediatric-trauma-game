@@ -6,6 +6,7 @@
  *   Scores.load()               the board; rejects if it cannot be reached
  *   Scores.taken(n)             is this username on the last board seen?
  *   Scores.rows(board, which)   ranked rows for a case id or 'all'
+ *   Scores.comment(text, id)    send a comment from the start screen; rejects if it was not saved
  * A result that cannot be sent waits in this browser and goes out with the next one. */
 (function () {
   'use strict';
@@ -55,12 +56,15 @@
   function submit(caseId, S) {
     if (!on() || !read(NAME)) return Promise.resolve(null);
     var q = queue();
-    q.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 10), name: read(NAME), case: caseId, score: counted(S) });
+    q.push({ id: newId(), name: read(NAME), case: caseId, score: counted(S) });
     write(QUEUE, JSON.stringify(q.slice(-50)));
     // a run already under way picks this one up; if it had just finished, a second run does
     return flush().then(flush).then(function () { return board; }, function () { return null; });
   }
   function load() { return flush().catch(function () { /* the scores may still be readable */ }).then(function () { return call({ method: 'GET' }); }).then(function (j) { if (!j.players) throw new Error(j.error || 'no scores'); return j; }); }
+
+  function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
+  function comment(text, id) { return call({ method: 'POST', body: JSON.stringify({ kind: 'comment', id: id, text: text }) }).then(function (j) { if (!j.ok) throw new Error(j.error); }); }
 
   function letter(n) { return n >= 90 ? 'A' : n >= 80 ? 'B' : n >= 70 ? 'C' : n >= 60 ? 'D' : 'F'; }
   /** [{ rank, name, score, grade, cases, me }], best first. Overall adds each player's best score in every case. */
@@ -78,7 +82,7 @@
   }
 
   window.Scores = {
-    MAX: MAX, on: on, check: check, submit: submit, load: load, rows: rows, counted: counted,
+    MAX: MAX, on: on, check: check, submit: submit, load: load, rows: rows, counted: counted, comment: comment, newId: newId,
     name: function () { return read(NAME) || ''; }, setName: function (n) { write(NAME, tidy(n)); }, tidy: tidy,
     taken: function (n) { return !!board && board.players.some(function (p) { return p.name === tidy(n); }); }
   };

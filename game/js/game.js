@@ -500,7 +500,11 @@
       player: Scores.on() ? { name: Scores.name(), buttons: [{ label: 'High scores', main: true, fn: function () { showScores('all'); } }, { label: 'Change player', fn: askPlayer }] } : null
     });
   }
-  function showTitle() { window.FrontScreen.title(function () { if (Scores.on() && !Scores.name()) askPlayer(); else showMenu(); }); }
+  function showTitle() { window.FrontScreen.title(function () { if (Scores.on() && !Scores.name()) askPlayer(); else showMenu(); }, Scores.on() ? showFeedbackForm : null); }
+  function showFeedbackForm() {
+    var id = Scores.newId();                  // the same id on a second try, so a comment is kept once
+    window.FrontScreen.feedback({ max: 1000, send: function (text) { return Scores.comment(text, id); }, onBack: showTitle });
+  }
 
   /* ---------------------------------------------- username and high scores (js/scores.js); off when no address is set */
   function askPlayer() {

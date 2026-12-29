@@ -1,7 +1,8 @@
 /* The title screen and the case menu, in the style of an 8-bit game.
  * The picture is painted by code on a 480x270 grid and shown at four times the size: the Chicago skyline at sunset,
  * with the Tower of Rush University Medical Center in front. No image or font files are used.
- *   FrontScreen.title(onStart)     the title with its Start button
+ *   FrontScreen.title(onStart, onFeedback)   the title with its Start button, and Feedback if there is somewhere to send it
+ *   FrontScreen.feedback(options)  a box for a comment
  *   FrontScreen.menu(options)      the numbered case list (game.js supplies the cases and what the buttons do)
  *   FrontScreen.player(options)    asks for a username before the first case
  *   FrontScreen.scores(options)    the high scores, one tab per case and one for all cases together
@@ -305,10 +306,35 @@
     return c;
   }
   var go = null;                       // what Enter or the space bar does on the title
-  function title(onStart) {
+  function title(onStart, onFeedback) {
     show('fs-on-title', 0);
     var h = el('h1', 'sr'); h.textContent = 'Grand Trauma Advance VI'; ui.appendChild(h); ui.appendChild(logo());
     var b = button('fs-start', onStart); b.appendChild(px('Start', 7, '#fff6d8')); ui.appendChild(b); go = onStart;
+    if (onFeedback) { var f = button('fs-btn fs-say', onFeedback); f.appendChild(px('Feedback', 4, '#fff6ee')); ui.appendChild(f); }
+  }
+
+  /* ------------------------------------------------------------ a comment
+   * o: { max, send(text) -> promise, onBack() } */
+  function feedback(o) {
+    show('fs-on-feedback', 0); go = null;
+    var box = el('form', 'fs-panel fs-ask fs-wide'), h = el('h1'), a = el('p'), busy = false; h.appendChild(px('Feedback', 6, '#ffe98f')); box.appendChild(h);
+    a.appendChild(px('What worked, what did not, what should change?', 3, '#f4b9b4', 62)); box.appendChild(a);
+    var input = el('textarea', 'fs-input fs-text'); input.id = 'feedbackText'; input.maxLength = o.max; input.setAttribute('aria-label', 'Your feedback'); input.setAttribute('aria-describedby', 'feedbackNote'); box.appendChild(input);
+    var note = el('div', 'fs-note'); note.id = 'feedbackNote'; note.setAttribute('role', 'status'); box.appendChild(note);
+    function say(text, color) { note.textContent = ''; if (text) note.appendChild(px(text, 3, color, 62)); }
+    var foot = el('div', 'fs-foot'), ok = el('button', 'fs-btn main'); ok.type = 'submit'; ok.appendChild(px('Send', 4, '#fff6ee')); foot.appendChild(ok);
+    var back = button('fs-btn', o.onBack); back.appendChild(px('Back', 4, '#fff6ee')); foot.appendChild(back); box.appendChild(foot);
+    input.addEventListener('input', function () { if (!busy) say(''); });
+    box.addEventListener('submit', function (ev) {
+      ev.preventDefault(); if (busy) return;
+      var text = input.value.trim(); if (!text) { say('Write something first.', '#ff8a7a'); input.focus(); return; }
+      busy = true; input.readOnly = true; say('Sending...', '#d9c4ea');
+      o.send(text).then(function () {
+        if (!box.isConnected) return;
+        input.remove(); ok.remove(); a.textContent = ''; note.textContent = ''; a.appendChild(px('Thank you. Your feedback was sent.', 4, '#7df0a8')); back.focus();
+      }, function () { busy = false; input.readOnly = false; say('That could not be sent. Your text is still here, so please try again.', '#ff8a7a'); });
+    });
+    ui.appendChild(box); input.focus();
   }
 
   /* ------------------------------------------------------------ the case menu
@@ -402,5 +428,5 @@
     if (step && !go && ui.querySelector('.fs-case')) { var all = Array.prototype.slice.call(ui.querySelectorAll('.fs-case')), at = all.indexOf(document.activeElement); ev.preventDefault(); all[at < 0 ? (step > 0 ? 0 : all.length - 1) : (at + step + all.length) % all.length].focus(); }
   });
 
-  window.FrontScreen = { title: title, menu: menu, player: player, scores: scores, hide: function () { showing = false; root.hidden = true; ui.textContent = ''; go = null; }, shown: function () { return showing; } };
+  window.FrontScreen = { title: title, menu: menu, player: player, scores: scores, feedback: feedback, hide: function () { showing = false; root.hidden = true; ui.textContent = ''; go = null; }, shown: function () { return showing; } };
 })();
