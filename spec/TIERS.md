@@ -1,6 +1,6 @@
 # Difficulty tiers: build contract
 
-Read this whole file first. It is the build version of Jim's reference document. Jim = the physician who teaches with the game.
+Read this whole file first. It is the build version of the course physician's reference document.
 
 | Tier | Player | Feel |
 |---|---|---|

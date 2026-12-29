@@ -1,5 +1,5 @@
 // node test/feedback-1228.js <case1..case5> <easy|medium|hard>
-// Jim's edits of Dec 28: dialog text size and fit, blanket off by clicking, no warming reminders or grading, blood gas
+// The edits of Dec 28: dialog text size and fit, blanket off by clicking, no warming reminders or grading, blood gas
 // and co-oximetry everywhere, fluid bolus and burn calculation, no saline teaching when none was given, no repeated points.
 const id = process.argv[2], tier = process.argv[3]; process.env.TIER = tier;
 const run = require('./lib');

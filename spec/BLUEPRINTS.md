@@ -195,7 +195,7 @@ Tranexamic acid | Giving it within 3 hours earns points. Dose shown as 15 mg/kg,
 Tourniquet | Commercial tourniquet, a few centimeters above the wound, not over a joint | Russell 2023, Abady 2026 | 
 Needle decompression site | Second intercostal space, midclavicular line. Fourth or fifth space near the anterior axillary line is also accepted | Abady 2026 for the first. The second is standard teaching, not sourced | 
 Chest tube | Fifth intercostal space, anterior to the midaxillary line | Standard teaching, not sourced | 
-Intubation for coma | GCS 8 or less | Lecture slide 21 says less than 8. Standard teaching is 8 or less | 
+Intubation for coma | GCS 8 or less | Standard teaching is 8 or less | 
 Laryngoscope and tube | Video laryngoscope first. Cuffed tube 5.0 for the 6-year-old | Ramasamy 2026 for video laryngoscopy. Tube size is standard teaching, not sourced | 
 Rescue airway under 12 years | Needle cricothyroidotomy, not surgical | Standard teaching, not sourced | 
 Minimum systolic pressure | 70 plus twice the age in years (78 at age 4, 86 at age 8) | Standard teaching, not sourced. ATLS 11 uses age-based goals that this review did not find in detail | 
@@ -215,4 +215,3 @@ These articles were found through PubMed. Each entry says how much of it was rea
 - Barrett WJ, et al. Tranexamic acid in trauma: a joint position statement of NAEMSP, ACEP, and ACS-COT. J Trauma Acute Care Surg. 2025. Abstract only.
 - Kornelsen E, et al. Effectiveness and safety of tranexamic acid in pediatric trauma: a systematic review and meta-analysis. Am J Emerg Med. 2022. Abstract only.
 - Kochanek PM, et al. Guidelines for the management of pediatric severe traumatic brain injury, third edition. Pediatr Crit Care Med. 2019. Citation only.
-- Pediatric Trauma, noon conference slides, Rush University Children’s Hospital. 40 slides.
