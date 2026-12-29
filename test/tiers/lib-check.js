@@ -1,7 +1,7 @@
 // Loads every case on every tier, counts what is shown, then uses every tool, order and menu item once and
 // finishes the case through the debrief and grade screens.   node test/tiers/lib-check.js
 const { chromium } = require('playwright');
-const EXPECT = { easy: [20, 18], medium: [25, 25], hard: [32, null] };
+const EXPECT = { easy: [21, 18], medium: [26, 25], hard: [32, null] };
 (async () => {
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true });
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });

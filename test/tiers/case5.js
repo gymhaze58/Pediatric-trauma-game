@@ -23,8 +23,9 @@ async function secondary(t, gap) {
   const ids = easy ? ['sample', 'sec_headneck', 'sec_chest', 'sec_abdopelvis', 'sec_limbs'] : ['sample', 'sec_head', 'sec_neck', 'sec_chest', 'sec_abdo', 'sec_pelvis', 'sec_legs', 'sec_larm', 'sec_rarm'];
   for (const a of ids) { await t.adv(gap); await t.act(a); if (a === 'sec_headneck') await t.shot('bundle'); }
 }
+const DRUG = process.env.DRUG || 'hypertonic';       // or mannitol: both must earn the same
 async function hyper(t) {
-  await t.drop('hypertonic', 'pole'); await cushingQ(t); expect(!(await t.modal()), 'no dose dialog');
+  await t.drop(DRUG, 'pole'); await cushingQ(t); expect(!(await t.modal()), 'no dose dialog');
 }
 
 const plays = {
@@ -45,7 +46,7 @@ const plays = {
     await t.act('suction'); await t.adv(4); await t.act('bvm'); await t.adv(4); await t.act('breathing'); await t.page.waitForTimeout(500); await t.shot('bagging'); await t.adv(6); await t.act('circ'); await t.adv(5); await t.act('disability');
     await t.adv(6); if (!easy) { await t.shot('question'); await t.answer('6'); } else expect(!(await t.modal()), 'no GCS question');
     await tube(t);
-    await t.adv(3); await t.drop('hypertonic', 'pole'); await t.shot('question' + (easy ? '' : '2')); await cushingQ(t); expect(!(await t.modal()), 'no dose dialog');
+    await t.adv(3); await t.drop(DRUG, 'pole'); await t.shot('question' + (easy ? '' : '2')); await cushingQ(t); expect(!(await t.modal()), 'no dose dialog');
     if (!easy) { await t.act('head_up'); }
     await t.act('neurosurgeon'); await t.adv(4); await t.act('breathing'); await t.adv(4); await t.drop('shears', 'chest'); await t.act('gas'); if (!easy) await t.act('glucose'); await t.act('cxr'); await t.adv(4);
     await t.act('back'); await t.adv(3); await t.drop('gauze', 'head'); await t.shot('pressure'); await head(t, 'headdressed'); console.log('dressed:', await layers(t)); await t.adv(3); await t.drop('stapler', 'head'); await t.adv(11);

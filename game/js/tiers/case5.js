@@ -7,9 +7,9 @@
 (function () {
   'use strict';
 
-  var SOURCES = 'Graded to the ATLS 11th edition xABCDE sequence as summarized by Ramasamy (Injury 2026). The 3% saline dose is from the pediatric severe traumatic brain injury guideline (Kochanek et al., Pediatr Crit Care Med 2019). The minimum systolic pressure is standard teaching approved by the course physician. This is a teaching simulation, not a clinical protocol.';
+  var SOURCES = 'Graded to the ATLS 11th edition xABCDE sequence as summarized by Ramasamy (Injury 2026). The 3% saline dose is from the pediatric severe traumatic brain injury guideline (Kochanek et al., Pediatr Crit Care Med 2019), which makes no recommendation on mannitol. The mannitol dose and the minimum systolic pressure are standard teaching approved by the course physician. This is a teaching simulation, not a clinical protocol.';
   var TUBE_TEACH = ['GCS 8 or less needs a tube', 'He has no gag and a GCS of 6. Bag him until his SpO2 is safe, then intubate.'];
-  var OSM_TEACH = ['Bring the pressure down with 3% saline', 'A blown pupil with a slow pulse and high pressure is herniation. Give 3% saline at once, 2 to 5 mL/kg. Don\u2019t wait for the scan.'];
+  var OSM_TEACH = ['Bring the pressure down with 3% saline or mannitol', 'A blown pupil with a slow pulse and high pressure is herniation. Give 3% saline, 2 to 5 mL/kg, or mannitol, 0.5 to 1 g/kg, at once. Don\u2019t wait for the scan.'];
 
   /** A bolus when the pressure is low or blood has been lost, else just keep the line open (as the case judges it). */
   function fluid(G) { return G.state.v.sbp < 95 || G.state.blood > 13.2 ? 1 : 0; }
@@ -21,7 +21,7 @@
   }
   var NAMES = {
     'Intubated with the neck held in line': 'Intubated',
-    '3% saline or mannitol, right dose': '3% saline given'
+    '3% saline or mannitol, right dose': '3% saline or mannitol given'
   };
 
   window.TIERS.case5 = {
@@ -52,7 +52,8 @@
         'Rapid sequence intubation': { confirm: 2 },
         'The tube is in': { auto: 2 },
         'Ventilator': { auto: 2 },
-        '3% saline': { auto: 1 },
+        '3% saline': { auto: 1 },          // 75 mL, 3 mL/kg
+        'Mannitol': { auto: 2 },           // 25 g, 1 g/kg
         'IV fluid': { auto: fluid }
       },
       questions: { gcs: 'skip', cushing: { keep: [0, 2, 3] } },
@@ -80,7 +81,7 @@
         });
         q.core = [
           'The first injury is done. Prevent the second one: keep oxygen and blood pressure normal.',
-          'Slow pulse, high pressure and a blown pupil mean herniation: give 3% saline, call neurosurgery, then get a CT.',
+          'Slow pulse, high pressure and a blown pupil mean herniation: give 3% saline or mannitol, call neurosurgery, then get a CT.',
           'Press on a bleeding scalp early. A child can lose a lot of blood from it.'
         ];
         q.outcome = q.outcome.replace('His scalp wound was found but not treated.', 'The cut on the back of his head was never treated.')
@@ -95,7 +96,8 @@
         'Rapid sequence intubation': { confirm: 2 },
         'The tube is in': { keep: [0, 1, 2] },
         'Ventilator': { auto: 2 },
-        '3% saline': { auto: 1 },
+        '3% saline': { auto: 1 },          // 75 mL, 3 mL/kg
+        'Mannitol': { auto: 2 },           // 25 g, 1 g/kg
         'IV fluid': { auto: fluid }
       },
       find: { id: 'back', label: 'Found the scalp wound at the back of the head' },
@@ -122,7 +124,7 @@
           osm: OSM_TEACH,
           capno: ['Confirm every tube with capnography', 'A sustained CO2 waveform is the best evidence that the tube is in the trachea. Breath sounds and mist can mislead, and an X-ray takes too long.']
         });
-        q.core = [q.core[0], 'Slow pulse, high pressure and a blown pupil mean herniation: 3% saline, head up, neurosurgery, then CT.', q.core[2]];
+        q.core = [q.core[0], 'Slow pulse, high pressure and a blown pupil mean herniation: 3% saline or mannitol, head up, neurosurgery, then CT.', q.core[2]];
         return q;
       }
     }

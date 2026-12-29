@@ -126,3 +126,8 @@ Report: what you changed (files), test table with scores, anything uncertain. No
 - Tranexamic acid is out of the played game: no tool, no team action, no grading, no teaching. In cases 1 and 4 the team no longer gives it. It still exists in the medium and hard data.
   In case 4 it used to slow the bleeding by a fifth, so after blood she now bleeds at the full rate.
 - The debrief also lists "Reassessed after treatment" and "Head-to-toe survey and SAMPLE history complete", which easy used to leave out.
+
+## Mannitol in case 5 (course physician, 2026-12-29)
+
+- Mannitol is in the equipment beside 3% saline in every case (easy 21 tools, medium 26). Either one, at a right dose, earns the full hyperosmolar points in case 5, and the feedback names both.
+- As with 3% saline (75 mL), the team works out the dose: 25 g (1 g/kg). A second drug after a full dose is declined.

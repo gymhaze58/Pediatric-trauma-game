@@ -13,14 +13,14 @@ window.TIERS = {
   common: {
     easy: {
       tools: ['stethoscope', 'penlight', 'us_probe', 'nrb_mask', 'suction', 'bvm', 'video_laryngoscope', 'gauze', 'tourniquet', 'stapler',
-        'iv_kit', 'io_driver', 'saline_bag', 'blood_bag', 'hypertonic', 'decompression_needle', 'chest_tube', 'shears', 'burn_sheet', 'blanket'],
+        'iv_kit', 'io_driver', 'saline_bag', 'blood_bag', 'hypertonic', 'mannitol', 'decompression_needle', 'chest_tube', 'shears', 'burn_sheet', 'blanket'],
       orders: ['scan', 'expose', 'back', 'sample', 'gas', 'cohb', 'fast', 'cxr', 'fentanyl', 'rsi', 'bolus', 'burn_fluids', 'surgeon', 'neurosurgeon', 'burn_center',
         'dispo_ct', 'dispo_or', 'dispo_picu']
       // summary: { key: [title, text] } would reword the session summary where the shared text names something this tier lacks
     },
     medium: {
       tools: ['stethoscope', 'penlight', 'us_probe', 'nrb_mask', 'suction', 'jaw_thrust', 'bvm', 'video_laryngoscope', 'gauze', 'tourniquet',
-        'pelvic_binder', 'stapler', 'iv_kit', 'io_driver', 'saline_bag', 'blood_bag', 'txa_syringe', 'hypertonic', 'decompression_needle',
+        'pelvic_binder', 'stapler', 'iv_kit', 'io_driver', 'saline_bag', 'blood_bag', 'txa_syringe', 'hypertonic', 'mannitol', 'decompression_needle',
         'chest_tube', 'cric_needle', 'shears', 'c_collar', 'burn_sheet', 'blanket'],
       orders: ['scan', 'expose', 'back', 'sample', 'gas', 'cohb', 'cross', 'glucose', 'fast', 'cxr', 'fentanyl', 'rsi', 'capno', 'bolus', 'burn_fluids',
         'head_up', 'mtp', 'anesthesia', 'surgeon', 'neurosurgeon', 'burn_center', 'dispo_ct', 'dispo_or', 'dispo_picu', 'dispo_burn'],
