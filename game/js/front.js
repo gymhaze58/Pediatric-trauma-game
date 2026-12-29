@@ -318,7 +318,7 @@
   function feedback(o) {
     show('fs-on-feedback', 0); go = null;
     var box = el('form', 'fs-panel fs-ask fs-wide'), h = el('h1'), a = el('p'), busy = false; h.appendChild(px('Feedback', 6, '#ffe98f')); box.appendChild(h);
-    a.appendChild(px('What worked, what did not, what should change? Only the teacher who runs the game can read this. No name is attached. Please leave out patient details.', 3, '#f4b9b4', 62)); box.appendChild(a);
+    a.appendChild(px('What worked, what did not, what should change?', 3, '#f4b9b4', 62)); box.appendChild(a);
     var input = el('textarea', 'fs-input fs-text'); input.id = 'feedbackText'; input.maxLength = o.max; input.setAttribute('aria-label', 'Your feedback'); input.setAttribute('aria-describedby', 'feedbackNote'); box.appendChild(input);
     var note = el('div', 'fs-note'); note.id = 'feedbackNote'; note.setAttribute('role', 'status'); box.appendChild(note);
     function say(text, color) { note.textContent = ''; if (text) note.appendChild(px(text, 3, color, 62)); }
