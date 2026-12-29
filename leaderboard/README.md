@@ -1,6 +1,6 @@
-# High scores
+# High scores and comments
 
-Scores are kept in a Google Sheet. `Code.gs` is the script that belongs to that Sheet: the game sends it each finished case and asks it for the high scores.
+Scores and comments are kept in a Google Sheet. `Code.gs` is the script that belongs to that Sheet: the game sends it each finished case and asks it for the high scores.
 
 ## Set up (once, about 5 minutes)
 
@@ -17,6 +17,7 @@ To change the script later: Deploy > Manage deployments > edit (pencil) > Versio
 
 - Each finished case is one row. Delete a row to remove a score or a username from the game.
 - The Sheet stays private. The script gives out usernames, best scores and times, nothing else.
+- Comments from the start screen go to the Comments tab, with no name attached. The game never shows them.
 - A username has no password, so two people who type the same one share an entry.
 - The address is public and the score comes from the player's browser, so someone determined could send a made-up score.
 - An arrest caps the grade at D, so that result counts for at most 69 points here.
