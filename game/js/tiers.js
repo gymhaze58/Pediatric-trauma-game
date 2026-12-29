@@ -7,7 +7,8 @@
  * Keys a tier spec may set (all optional): props, init, show, actions, choices, questions, harm, score, find.
  */
 window.TIERS = {
-  names: { easy: 'Easy', medium: 'Medium', hard: 'Hard' },
+  // Every case is played on easy, and the game shows no level (course physician, 2026-12-28). Medium and hard are kept but not offered.
+  play: 'easy',
   // equipment and orders a tier shows, in the order they appear. Every case shows the same list.
   common: {
     easy: {
@@ -192,10 +193,10 @@ window.Tiers = (function () {
     function add(label, ok, at) { rows.push({ label: label, status: ok ? 'ok' : 'miss', target: '', actual: ok ? at || '' : '' }); }
     add('Primary survey in order', !has('order'), last(['cat_x', 'cat_A', 'cat_B', 'cat_C', 'cat_D', 'cat_E']));
     add('Stopped to treat the life threat', !has('stop') && !has('xfirst'));
+    add('Reassessed after treatment', !has('reassess'));
+    add('Head-to-toe survey and SAMPLE history complete', !has('secondary'),
+      last(['sample', 'back', 'sec_head', 'sec_neck', 'sec_chest', 'sec_abdo', 'sec_pelvis', 'sec_legs', 'sec_larm', 'sec_rarm']));
     if (G.tier !== 'easy') {
-      add('Reassessed after treatment', !has('reassess'));
-      add('Head-to-toe survey and SAMPLE history complete', !has('secondary'),
-        last(['sample', 'back', 'sec_head', 'sec_neck', 'sec_chest', 'sec_abdo', 'sec_pelvis', 'sec_legs', 'sec_larm', 'sec_rarm']));
       var find = (T[id] && T[id].medium && T[id].medium.find) || null;       // hard shows the same finding as medium
       if (find) add(find.label, G.has(find.id), last([find.id]));
     }

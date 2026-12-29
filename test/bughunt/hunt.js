@@ -1,7 +1,7 @@
 // node test/bughunt/hunt.js <style 1-5> <session 0-2>      one sitting: five cases in shuffled order, the level changing between them
 // 1 expert  2 slow and patchy  3 learner (shuffled, wrong answers, wrong tools)  4 button masher  5 real time, no fast forward
 const open = require('./bot'), fs = require('fs');
-const style = +process.argv[2], sess = +process.argv[3], TIERS = ['easy', 'medium', 'hard'];
+const style = +process.argv[2], sess = +process.argv[3], TIERS = (process.env.TIER || 'easy').split(',');
 // what a good leader does, in order. r: click the body, o: order, d: drag, w: wait, a: answer what is on screen
 const SEC_E = ['r head sec_headneck', 'r chest sec_chest', 'r abdomen sec_abdopelvis', 'r l_leg sec_limbs', 'o back'];
 const SEC = ['r head sec_head', 'r neck sec_neck', 'r chest sec_chest', 'r abdomen sec_abdo', 'r pelvis sec_pelvis', 'r l_leg sec_legs', 'r l_forearm_hand sec_larm', 'r r_forearm_hand sec_rarm', 'o back'];
@@ -34,7 +34,7 @@ const plan = (id, tier) => [].concat(...PLAN[id].map(x => x === 'SEC' ? (tier ==
   await b.begin();
   const cases = shuffle([1, 2, 3, 4, 5]);
   for (const n of cases) {
-    const id = 'case' + n, tier = TIERS[(n + sess) % 3], steps = plan(id, tier);
+    const id = 'case' + n, tier = TIERS[(n + sess) % TIERS.length], steps = plan(id, tier);
     try {
       await b.start(id, tier);
       if (style === 1 || style === 5) { for (const s of steps) { if (await over()) break; await move(s, 'right'); } }
@@ -87,7 +87,7 @@ const plan = (id, tier) => [].concat(...PLAN[id].map(x => x === 'SEC' ? (tier ==
   try {                                                        // the summary must agree with what was played
     b.at = 'summary'; await b.page.click('.fs-btn:has-text("Session summary")'); await b.pause(80); await b.check();
     const rows = await b.ev(() => [...document.querySelectorAll('table.sum tr')].slice(1).map(r => [...r.children].map(c => c.textContent)));
-    for (const o of out) { const r = rows.find(x => x[0].includes('Case ' + o.id.slice(4))); if (!r || r[2].toLowerCase() !== o.tier || r[3] !== o.S.grade || +r[4] !== o.S.total) await b.issue('summary does not match', o.id + ' ' + JSON.stringify(r)); }
+    for (const o of out) { const r = rows.find(x => x[0].includes('Case ' + o.id.slice(4))); if (!r || r[2] !== o.S.grade || +r[3] !== o.S.total) await b.issue('summary does not match', o.id + ' ' + JSON.stringify(r)); }
   } catch (e) { await b.issue('summary failed', e.message.split('\n')[0]); }
   fs.writeFileSync(`/tmp/hunt/${name}.json`, JSON.stringify({ out, issues: b.issues }, null, 1));
   const by = {}; b.issues.forEach(i => { (by[i.kind + ': ' + i.text.slice(0, 170)] = by[i.kind + ': ' + i.text.slice(0, 170)] || []).push(i.at); });

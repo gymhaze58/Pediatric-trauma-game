@@ -2,7 +2,7 @@
 const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true });
-  const open = async (id, tier, vp) => { const p = await b.newPage({ viewport: vp || { width: 1920, height: 1080 } }); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.on('console', m => m.type() === 'error' && p.errs.push(m.text())); await p.goto('http://localhost:8765/index.html'); await p.evaluate(t => sessionStorage.setItem('trauma-tier', t), tier); await p.reload(); await p.evaluate(id => Game.load(id), id); await p.click('text=Take over care'); return p; };
+  const open = async (id, tier, vp) => { const p = await b.newPage({ viewport: vp || { width: 1920, height: 1080 } }); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.on('console', m => m.type() === 'error' && p.errs.push(m.text())); await p.goto('http://localhost:8765/index.html'); await p.evaluate(t => { window.TIERS.play = t; }, tier); await p.evaluate(id => Game.load(id), id); await p.click('text=Take over care'); return p; };
   const say = (n, ok, x) => console.log((ok ? 'ok   ' : 'BUG  ') + n + '  ' + JSON.stringify(x));
   const frozen = p => p.evaluate(() => [document.querySelector('#modal').hidden, Game.pauseDepth, Game.ended]);
 
@@ -38,7 +38,7 @@ const { chromium } = require('playwright');
   { // every harm on every case and level has teaching text, and every teaching key resolves
     const p = await open('case1', 'hard'); const src = {}; for (const n of [1, 2, 3, 4, 5]) src['case' + n] = [...new Set([...(require('fs').readFileSync(`game/js/case${n}.js`, 'utf8') + require('fs').readFileSync('game/js/kit.js', 'utf8')).matchAll(/(?:G\.harm|harmOnce)\((?:G, )?'([a-z0-9_]+?)_?'|refuse\('([a-z_]+)'/g)].map(m => m[1] || m[2]))];
     src.case1 = src.case1.filter(x => x !== 'cryst').concat('cryst_2', 'cryst_3', 'cryst_4');
-    const bad = await p.evaluate(src => { const bad = []; for (const id in src) for (const tier of ['easy', 'medium', 'hard']) { sessionStorage.setItem('trauma-tier', tier); for (const h of src[id]) { document.querySelector('[data-x]'); const G = Game; G.load(id); try { G.harm(h, 'Did a thing', 5); const S = G.C.score(G); } catch (e) { bad.push(id + ' ' + G.tier + ' ' + h + ': ' + e.message); } } } return bad; }, src);
+    const bad = await p.evaluate(src => { const bad = []; for (const id in src) for (const tier of ['easy', 'medium', 'hard']) { window.TIERS.play = tier; for (const h of src[id]) { document.querySelector('[data-x]'); const G = Game; G.load(id); try { G.harm(h, 'Did a thing', 5); const S = G.C.score(G); } catch (e) { bad.push(id + ' ' + G.tier + ' ' + h + ': ' + e.message); } } } return bad; }, src);
     say('harm texts', !bad.length, bad.slice(0, 40)); await p.close();
   }
   await b.close();

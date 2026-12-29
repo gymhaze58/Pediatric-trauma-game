@@ -17,8 +17,7 @@ const EXPECT = { easy: [20, 18], medium: [25, 25], hard: [32, null] };
     for (const id of ids) {
       at = id + ' ' + tier;
       await page.reload({ waitUntil: 'load' });
-      await page.evaluate(t => sessionStorage.setItem('trauma-tier', t), tier);
-      await page.reload({ waitUntil: 'load' });
+      await page.evaluate(t => { window.TIERS.play = t; }, tier);
       await page.evaluate(id => Game.load(id), id);
       await page.click('text=Take over care');
       const r = await page.evaluate(async () => {

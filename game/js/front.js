@@ -2,7 +2,7 @@
  * The picture is painted by code on a 480x270 grid and shown at four times the size: the Chicago skyline at sunset,
  * with the Tower of Rush University Medical Center in front. No image or font files are used.
  *   FrontScreen.title(onStart)     the title with its Start button
- *   FrontScreen.menu(options)      the numbered case list (game.js supplies the cases, levels and what the buttons do)
+ *   FrontScreen.menu(options)      the numbered case list (game.js supplies the cases and what the buttons do)
  *   FrontScreen.hide()             into a case: the drawing stops as well */
 (function () {
   'use strict';
@@ -310,23 +310,22 @@
   }
 
   /* ------------------------------------------------------------ the case menu
-   * o: { levels: [{ id, name }], level, cases: [{ id, number, who, line, thumb, grade, gradeLevel }], onPick(caseId, levelId), buttons: [{ label, fn }] }
-   * Clicking a case opens a small window that asks for the level; the level starts the case. */
+   * o: { cases: [{ id, number, who, line, thumb, grade }], onPick(caseId), buttons: [{ label, fn }] }
+   * Clicking a case starts it. */
   var GRADE = { A: '#7df0a8', B: '#7df0a8', C: '#ffd062', D: '#ff8a7a', F: '#ff8a7a' };
-  var shut = null;                     // closes the level window while it is open
   function menu(o) {
-    show('fs-on-menu', 1); go = null; shut = null;
+    show('fs-on-menu', 1); go = null;
     var box = el('div', 'fs-panel'), h = el('h1'); h.appendChild(px('Select a case', 6, '#ffe98f')); box.appendChild(h);
     var sub = el('p'); sub.appendChild(px('School bus crash. 5 children. 5 minutes each.', 3, '#f4b9b4')); box.appendChild(sub);
     var list = el('div', 'fs-cases');
     o.cases.forEach(function (c) {
-      var b = button('fs-case', function () { askLevel(o, c, b, box); }); b.dataset.case = c.id;
+      var b = button('fs-case', function () { o.onPick(c.id); }); b.dataset.case = c.id;
       var n = el('span', 'fs-num'); n.appendChild(px(String(c.number), 8, '#ffe98f')); b.appendChild(n);
       var t = el('canvas', 'fs-thumb'), im = new Image(); t.width = 36; t.height = 26; t.setAttribute('aria-hidden', 'true');
       im.onload = function () { var s = im.width / 36, hh = Math.min(im.height, 26 * s); t.getContext('2d').imageSmoothingQuality = 'high'; t.getContext('2d').drawImage(im, 0, (im.height - hh) / 2, im.width, hh, 0, 0, 36, 26); }; im.src = c.thumb; b.appendChild(t);
       var mid = el('span', 'fs-who'); mid.appendChild(px(c.who, 4, '#fff6ee')); mid.appendChild(px(c.line, 3, '#d9c4ea', 40)); b.appendChild(mid);
       var g = el('span', 'fs-grade');
-      if (c.grade) { g.appendChild(px('Grade ' + c.grade, 4, GRADE[c.grade] || '#fff6ee')); g.appendChild(px(c.gradeLevel, 3, '#d9c4ea')); } else g.appendChild(px('Waiting', 3, '#b9a3d2'));
+      if (c.grade) { g.appendChild(px('Grade ' + c.grade, 4, GRADE[c.grade] || '#fff6ee')); } else g.appendChild(px('Waiting', 3, '#b9a3d2'));
       b.appendChild(g); list.appendChild(b);
     });
     box.appendChild(list);
@@ -334,27 +333,12 @@
     o.buttons.forEach(function (x) { var b = button('fs-btn' + (x.main ? ' main' : ''), x.fn); b.appendChild(px(x.label, 3, '#fff6ee')); foot.appendChild(b); });
     box.appendChild(foot); ui.appendChild(box);
   }
-  function askLevel(o, c, from, behind) {
-    var veil = el('div', 'fs-veil'), win = el('div', 'fs-window'), h = el('h2'), who = el('p'), row = el('div', 'fs-levels');
-    win.setAttribute('role', 'dialog'); win.setAttribute('aria-modal', 'true'); win.setAttribute('aria-label', 'Case ' + c.number + ': select difficulty');
-    h.appendChild(px('Case ' + c.number, 6, '#ffe98f')); win.appendChild(h);
-    who.appendChild(px('Select difficulty', 4, '#f4b9b4')); win.appendChild(who);
-    o.levels.forEach(function (l) { var b = button('fs-level', function () { o.onPick(c.id, l.id); }); b.dataset.tier = l.id; b.appendChild(px(l.name, 6, '#fff6ee')); row.appendChild(b); });
-    win.appendChild(row);
-    var back = button('fs-btn', function () { shut(); }); back.appendChild(px('Back', 3, '#fff6ee')); win.appendChild(back);
-    veil.appendChild(win); veil.addEventListener('click', function (ev) { if (ev.target === veil) shut(); });
-    shut = function () { shut = null; veil.remove(); behind.inert = false; from.focus(); };
-    behind.inert = true; ui.appendChild(veil);
-    (row.querySelector('[data-tier="' + o.level + '"]') || row.firstChild).focus();
-  }
-
   window.addEventListener('keydown', function (ev) {
     if (root.hidden || !document.querySelector('#modal').hidden) return;
     if (go && (ev.code === 'Enter' || ev.code === 'Space' || ev.code === 'NumpadEnter')) { ev.preventDefault(); if (!ev.repeat) go(); return; }
-    if (shut && ev.code === 'Escape') { ev.preventDefault(); shut(); return; }
-    var step = ev.code === 'ArrowDown' || (shut && ev.code === 'ArrowRight') ? 1 : ev.code === 'ArrowUp' || (shut && ev.code === 'ArrowLeft') ? -1 : 0;
-    if (step && !go) { var all = Array.prototype.slice.call(ui.querySelectorAll(shut ? '.fs-level' : '.fs-case')), at = all.indexOf(document.activeElement); ev.preventDefault(); all[at < 0 ? (step > 0 ? 0 : all.length - 1) : (at + step + all.length) % all.length].focus(); }
+    var step = ev.code === 'ArrowDown' ? 1 : ev.code === 'ArrowUp' ? -1 : 0;
+    if (step && !go) { var all = Array.prototype.slice.call(ui.querySelectorAll('.fs-case')), at = all.indexOf(document.activeElement); ev.preventDefault(); all[at < 0 ? (step > 0 ? 0 : all.length - 1) : (at + step + all.length) % all.length].focus(); }
   });
 
-  window.FrontScreen = { title: title, menu: menu, hide: function () { showing = false; root.hidden = true; ui.textContent = ''; go = shut = null; }, shown: function () { return showing; } };
+  window.FrontScreen = { title: title, menu: menu, hide: function () { showing = false; root.hidden = true; ui.textContent = ''; go = null; }, shown: function () { return showing; } };
 })();

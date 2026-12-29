@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
   const mode = process.argv[3] || 'start', id = 'case' + process.argv[2], b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' }), p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
   await p.goto('http://localhost:8765/index.html');
   for (const tier of ['easy', 'medium', 'hard']) {
-    await p.evaluate(t => sessionStorage.setItem('trauma-tier', t), tier); await p.reload(); 
+    await p.evaluate(t => { window.TIERS.play = t; }, tier); 
     // replies only: no patient animation and a stand-in monitor, so a move takes milliseconds
     await p.evaluate(() => { window.ANIMS = {}; window.TraumaMonitor = function () { return new Proxy({}, { get: (t, k) => () => ({}) }); }; });
     const r = await p.evaluate(async ([id, mode]) => {

@@ -1,6 +1,6 @@
 // What is said when each thing is tried after the pulse is lost.   node test/bughunt/arrested.js [tier]
 const { chromium } = require('playwright');
-(async () => { const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' }), p = await b.newPage(); await p.goto('http://localhost:8765/index.html'); await p.evaluate(t => sessionStorage.setItem('trauma-tier', t), process.argv[2] || 'hard'); await p.reload();
+(async () => { const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' }), p = await b.newPage(); await p.goto('http://localhost:8765/index.html'); await p.evaluate(t => { window.TIERS.play = t; }, process.argv[2] || 'hard'); 
   await p.evaluate(() => { window.ANIMS = {}; window.TraumaMonitor = function () { return new Proxy({}, { get: () => () => ({}) }); }; });
   for (const id of ['case1', 'case2', 'case3', 'case4', 'case5']) {
     const r = await p.evaluate(async id => { const G = Game, tick = () => new Promise(f => setTimeout(f, 0)), modal = document.querySelector('#modal'), card = document.querySelector('#modalCard'), out = [];

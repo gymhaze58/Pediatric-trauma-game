@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
   await page.goto('http://localhost:8765/index.html', { waitUntil: 'load' });
   await page.waitForTimeout(1500);
   await page.screenshot({ path: 'shots/01_intro.png' });
-  await page.click('.fs-start'); await page.click('.fs-case[data-case="case1"]'); await page.click('[data-tier="hard"]'); await page.waitForTimeout(500);
+  await page.evaluate(() => { window.TIERS.play = 'hard'; }); await page.click('.fs-start'); await page.click('.fs-case[data-case="case1"]'); await page.waitForTimeout(500);
   await page.waitForTimeout(300);
   await page.screenshot({ path: 'shots/02_handover.png' });
   await page.click('text=Take over care');

@@ -1,6 +1,6 @@
 // All five patients in a row in one page, through the real buttons, then the session summary.   node test/all5.js
 const { chromium } = require('playwright');
-const T = process.env.TIER || 'hard';
+const T = process.env.TIER || 'easy';
 (async () => {
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true });
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
@@ -9,13 +9,13 @@ const T = process.env.TIER || 'hard';
   page.on('pageerror', e => errs.push('PAGEERROR: ' + e.message));
   page.on('response', r => { if (r.status() >= 400) errs.push(r.status() + ' ' + r.url()); });
   await page.goto('http://localhost:8765/index.html', { waitUntil: 'load' });
+  if (process.env.TIER) await page.evaluate(x => { window.TIERS.play = x; }, T);       // the game itself offers easy only
   await page.click('.fs-start');
   await page.waitForTimeout(400); await page.screenshot({ path: 'shots/all5_board_' + T + '.png' });
   const ids = await page.$$eval('.fs-case', l => l.map(x => x.dataset.case));
   console.log('menu:', ids.join(' '));
   for (let n = 0; n < ids.length; n++) {
     await page.click(`.fs-case[data-case="${ids[n]}"]`);
-    await page.click('[data-tier="' + (process.env.TIER || 'hard') + '"]');
     await page.click('text=Take over care');
     await page.waitForTimeout(1500);
     const lim = await page.evaluate(() => ({ t: Game.t, harms: Game.harms.length, v: Object.assign({}, Game.state.v), layers: Game.anim ? Game.anim.channels.length : 0 }));

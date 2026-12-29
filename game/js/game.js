@@ -478,10 +478,6 @@
   try { session = JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch (e) { /* storage not allowed here */ }
   function saveSession() { try { sessionStorage.setItem(KEY, JSON.stringify(session)); } catch (e) { /* kept in memory only */ } }
   function played() { return ORDER.filter(function (id) { return session[id]; }); }
-  // the level picked last, kept like the results: a keyboard starts on it when the next case asks. "Clear results" leaves it alone
-  var LEVEL_KEY = 'trauma-tier', NAMES = window.TIERS.names, level = 'medium';
-  try { level = NAMES[sessionStorage.getItem(LEVEL_KEY)] ? sessionStorage.getItem(LEVEL_KEY) : level; } catch (e) { /* storage not allowed here */ }
-  function levelName(x) { return NAMES[x.tier || 'hard']; }
   /** The case menu, on the picture of the title screen. A dialog such as the session summary opens on top of it. */
   function showMenu() {
     G.userPaused = false; $('#pauseVeil').hidden = true;
@@ -495,13 +491,11 @@
     }
     btns.push({ label: 'How to play', fn: showIntro }, { label: 'Title screen', fn: showTitle });
     window.FrontScreen.menu({
-      levels: Object.keys(NAMES).map(function (k) { return { id: k, name: NAMES[k] }; }),
-      level: level,
       cases: ORDER.map(function (id, i) {
         var got = session[id];
-        return { id: id, number: i + 1, who: CASES[id].subtitle, line: CASES[id].boardLine, thumb: 'assets/thumb_' + id + '.jpg', grade: got && got.grade, gradeLevel: got && levelName(got) };
+        return { id: id, number: i + 1, who: CASES[id].subtitle, line: CASES[id].boardLine, thumb: 'assets/thumb_' + id + '.jpg', grade: got && got.grade };
       }),
-      onPick: function (id, k) { level = k; try { sessionStorage.setItem(LEVEL_KEY, k); } catch (e) { /* kept in memory only */ } loadCase(id); },
+      onPick: loadCase,
       buttons: btns
     });
   }
@@ -523,13 +517,12 @@
     card.appendChild(el('h1', null, saved === ids.length ? (ids.length === 1 ? 'The child left the bay alive' : 'All ' + ids.length + ' children left the bay alive') : saved + ' of ' + ids.length + ' children left the bay alive'));
     card.appendChild(el('p', null, 'Average score ' + Math.round(sum / ids.length) + ' of 100 over ' + ids.length + (ids.length === 1 ? ' case.' : ' cases.')));
     var tb = el('table', 'tl sum'), hr = el('tr');
-    ['Patient', 'Main life threat', 'Level', 'Grade', 'Score'].concat(session[ids[0]].parts.map(function (p) { return p.name; }), ['Harm']).forEach(function (h) { hr.appendChild(el('th', null, h)); });
+    ['Patient', 'Main life threat', 'Grade', 'Score'].concat(session[ids[0]].parts.map(function (p) { return p.name; }), ['Harm']).forEach(function (h) { hr.appendChild(el('th', null, h)); });
     tb.appendChild(hr);
     ids.forEach(function (id) {
       var x = session[id], tr = el('tr');
       tr.appendChild(el('td', null, CASES[id].tag + ', ' + CASES[id].subtitle));
       tr.appendChild(el('td', null, x.diagnosis || CASES[id].diagnosis));
-      tr.appendChild(el('td', null, levelName(x)));
       tr.appendChild(el('td', 'pt-grade g' + x.grade, x.grade));
       tr.appendChild(el('td', 'num', String(x.total)));
       x.parts.forEach(function (p) { tr.appendChild(el('td', 'num', p.pts + ' / ' + p.max)); });
@@ -647,7 +640,7 @@
     saveSession();
 
     openModal(true); card.className = 'wide debrief';
-    card.appendChild(el('div', 'eyebrow', C.tag + ' · ' + NAMES[G.tier]));
+    card.appendChild(el('div', 'eyebrow', C.tag));
     card.appendChild(el('h1', null, 'Debrief'));
     var rows = window.Tiers.debrief(G, S);
     var caught = rows.filter(function (r) { return r.status === 'ok'; });
@@ -775,7 +768,7 @@
     if (G.anim) G.anim.destroy();
     window.FrontScreen.hide();
     resetState();
-    G.tier = level; G.spec = window.Tiers.spec(id, level);
+    var level = G.tier = window.TIERS.play; G.spec = window.Tiers.spec(id, level);
     waiting = []; drag = null; findingTimer = 0; layerEls = {}; polyEls = {}; orderBtns = {};
     ['#scene', '#hotspots', '#tray', '#orders', '#tasks', '#log', '#bubbles', '#monitor'].forEach(function (q) { $(q).textContent = ''; });
     ['#finding', '#inset', '#ghost', '#banner', '#pauseVeil'].forEach(function (q) { $(q).hidden = true; });
@@ -785,7 +778,7 @@
     Object.keys((G.spec && G.spec.questions) || {}).forEach(function (q) {
       if (G.spec.questions[q] === 'skip') G.answers[q] = { correct: true, skipped: true, t: 0 };
     });
-    $('#caseTag').textContent = C.tag + ' \u00b7 ' + NAMES[level];
+    $('#caseTag').textContent = C.tag;
     $('#caseName').textContent = C.title;
     $('#caseSub').textContent = C.subtitle;
     $('#clock').textContent = fmt(C.duration);

@@ -8,9 +8,11 @@ module.exports = async function run(caseId, name, play) {
   page.on('pageerror', e => errs.push('PAGEERROR: ' + e.message));
   page.on('requestfailed', r => { if (r.url().includes('localhost')) errs.push('FAILED ' + r.url()); });
   await page.goto('http://localhost:8765/' + (process.env.PAGE || 'index.html'), { waitUntil: 'load' });
+  await page.evaluate(x => { window.TIERS.play = x; }, process.env.TIER || 'hard');       // the game itself offers easy only
+  // every text that appears on easy: no level name and no tranexamic acid
+  if ((process.env.TIER || 'hard') === 'easy') await page.evaluate(() => { window.__said = []; const see = () => { const m = document.body.innerText.match(/.{0,40}([Tt]ranexamic|\bTXA\b|\b(Easy|Medium|Hard|EASY|MEDIUM|HARD)\b|[Dd]ifficulty).{0,40}/); if (m && !window.__said.includes(m[0])) window.__said.push(m[0]); }; see(); new MutationObserver(see).observe(document.body, { childList: true, subtree: true, characterData: true }); });
   await page.click('.fs-start');
   await page.click('.fs-case[data-case="' + caseId + '"]');
-  await page.click('[data-tier="' + (process.env.TIER || 'hard') + '"]');
   await page.waitForTimeout(700);
   await page.click('text=Take over care');
   const t = {
@@ -51,6 +53,7 @@ module.exports = async function run(caseId, name, play) {
     }
   };
   try { await play(t); } catch (e) { errs.push('TEST FAILED ' + e.message.split('\n').slice(0, 4).join(' ')); await t.shot('failed'); }
+  for (const x of await page.evaluate(() => window.__said || [])) errs.push('SAID ' + x);
   console.log('errors:', errs.length ? errs : 'none');
   await browser.close();
   process.exit(errs.length ? 1 : 0);

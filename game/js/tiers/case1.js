@@ -80,16 +80,7 @@ window.TIERS.case1 = (function () {
   var easy = {
     props: {
       // hard's source note, without the sentence about a drug this tier does not have
-      sources: 'Graded to the ATLS 11th edition xABCDE sequence as summarised by Ramasamy (Injury 2026), with pediatric points from the Pediatric Traumatic Hemorrhagic Shock Consensus Conference (Russell et al., J Trauma Acute Care Surg 2023) and Abady et al. (Int J Emerg Med 2026). Doses were approved by the course physician. This is a teaching simulation, not a clinical protocol.',
-      // once blood is running the team gives tranexamic acid as well, and says so
-      tick: function (G, dt) {
-        window.CASES.case1.tick(G, dt);
-        var s = G.state;
-        if (G.has('blood') && !s.teamTxa) {
-          s.teamTxa = true;
-          G.task('txa_team', 'Tranexamic acid', 8, function () { if (!s.arrest) G.act('txa'); });
-        }
-      }
+      sources: 'Graded to the ATLS 11th edition xABCDE sequence as summarised by Ramasamy (Injury 2026), with pediatric points from the Pediatric Traumatic Hemorrhagic Shock Consensus Conference (Russell et al., J Trauma Acute Care Surg 2023) and Abady et al. (Int J Emerg Med 2026). Doses were approved by the course physician. This is a teaching simulation, not a clinical protocol.'
     },
     questions: { tq_site: { keep: [0, 1, 2] }, after_bolus: 'skip', txa: 'skip' },
     choices: { 'Crystalloid bolus': { auto: 0 } },          // 300 mL, 10 mL/kg

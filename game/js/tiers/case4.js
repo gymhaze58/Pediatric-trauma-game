@@ -12,18 +12,18 @@
 
   /* ------------------------------------------------------------------- easy */
   var easy = {
-    choices: { 'Crystalloid bolus': { auto: 1 }, 'Tranexamic acid': { auto: 1 } },
+    choices: { 'Crystalloid bolus': { auto: 1 } },
     questions: { shock: { keep: [0, 2, 3] }, after_bolus: 'skip' },
     harm: { ct: 15, ct_steady: 5, picu: 10, rsi: 5, cryst3: 10 },
     props: {
       sources: 'Graded to the ATLS 11th edition xABCDE sequence as summarized by Ramasamy (Injury 2026), with pediatric points from the Pediatric Traumatic Hemorrhagic Shock Consensus Conference (Russell et al., J Trauma Acute Care Surg 2023). Doses were approved by the course physician. This is a teaching simulation, not a clinical protocol.',
-      // once blood is running the team sends for the massive transfusion pack and gives tranexamic acid, and says so
+      // once blood is running the team sends for the massive transfusion pack, and says so
       tick: function (G, dt) {
         window.CASES.case4.tick(G, dt);
         var s = G.state;
         if (G.has('blood') && !s.teamSent) {
           s.teamSent = true;
-          G.task('team', 'Transfusion pack, tranexamic acid', 8, function () { if (!s.arrest) { G.act('mtp'); G.act('txa'); } });
+          G.task('team', 'Transfusion pack', 8, function () { if (!s.arrest) G.act('mtp'); });
         }
       }
     },
@@ -34,7 +34,6 @@
         reassess: [H('re_blood'), H('re_blood')],
         adjuncts: [[H('dispo_or'), 10, 'dispo']],
         questions: { shock: 10 },
-        notes: q.notes.filter(function (n) { return !/tranexamic/i.test(n); }),
         teach: assign(q.teach, {
           blood: ['Give blood early', 'Give 10 mL/kg, 160 mL for this child, as soon as there is a line. Reassess, and give it again while she bleeds.'],
           stop: ['Stop at the threat', 'The threat in this child is C. Once you have felt cold, mottled hands, get access and give blood before you go on to disability and exposure.']

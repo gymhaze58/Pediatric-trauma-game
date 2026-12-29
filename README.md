@@ -1,6 +1,6 @@
 # Pediatric trauma game
 
-Browser game for teaching residents the pediatric primary and secondary survey (ATLS 11th edition, xABCDE). Five cases from a school bus crash, each at easy, medium and hard.
+Browser game for teaching residents the pediatric primary and secondary survey (ATLS 11th edition, xABCDE). Five cases from a school bus crash.
 
 - `game/`: the game. Plain HTML, CSS and JavaScript with no build step. Serve the folder (`python3 -m http.server 8765` inside `game/`) and open `index.html`.
 - `test/`: automated play-throughs, run against that local server.

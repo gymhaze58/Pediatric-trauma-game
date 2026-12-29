@@ -44,7 +44,7 @@ const helpers = () => {
     const list = require('fs').readFileSync(__dirname + '/../game/js/manifest.js', 'utf8');
     await page.route('**/js/manifest.js', r => r.fulfill({ contentType: 'text/javascript', body: list + (stub === undefined ? '' : 'window.ANIMS.case1 = ' + stub + ';') + 'window.ANIM = window.ANIMS.case1;' }));
     await page.goto('http://localhost:8765/index.html', { waitUntil: 'load' });
-    await page.click('.fs-start'); await page.click('.fs-case[data-case="case1"]'); await page.click('[data-tier="hard"]'); await page.waitForTimeout(300);
+    await page.evaluate(() => { window.TIERS.play = 'hard'; }); await page.click('.fs-start'); await page.click('.fs-case[data-case="case1"]'); await page.waitForTimeout(300);
     return page;
   };
   const page = await open({ width: 1920, height: 1080 });

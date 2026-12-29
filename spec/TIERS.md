@@ -118,3 +118,11 @@ Report: what you changed (files), test table with scores, anything uncertain. No
 - Case 2: bolus dialog (200 mL no penalty, more than 200 mL in total costs 5) and burn fluid calculation (wrong rate is caught by the nurse, no penalty) appear on every level.
 - Feedback names a saline bolus only if one was given (`C.bloodTeach`, `C.bloodCore` in case 1; `s.crystN` in case 4).
 - "Three points for the room" are always the case's own three core lines, so nothing listed under "Missed or late" is repeated.
+
+## One level only, no tranexamic acid (course physician, 2026-12-28)
+
+- Every case is played on easy. `TIERS.play` in js/tiers.js sets it; the level pop-up is gone and no screen names a level.
+  Medium and hard stay in the code, not offered. To play one again, set `TIERS.play`; to offer a choice, restore the pop-up from the commit before this one.
+- Tranexamic acid is out of the played game: no tool, no team action, no grading, no teaching. In cases 1 and 4 the team no longer gives it. It still exists in the medium and hard data.
+  In case 4 it used to slow the bleeding by a fifth, so after blood she now bleeds at the full rate.
+- The debrief also lists "Reassessed after treatment" and "Head-to-toe survey and SAMPLE history complete", which easy used to leave out.

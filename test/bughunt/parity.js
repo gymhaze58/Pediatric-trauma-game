@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
   await Promise.all(process.argv.slice(2, 4).map(async (url, w) => {
     const p = await b.newPage(), out = res[w] = {}; await p.goto(url + '/index.html');
     for (const tier of ['hard', 'medium', 'easy']) {
-      await p.evaluate(t => sessionStorage.setItem('trauma-tier', t), tier); await p.reload();
+      await p.evaluate(t => { window.TIERS.play = t; }, tier); 
       await p.evaluate(() => { window.ANIMS = {}; window.TraumaMonitor = function () { return new Proxy({}, { get: () => () => ({}) }); }; });
       for (let c = 1; c <= 5; c++) for (let n = 0; n < N; n++) out[`case${c} ${tier} #${n}`] = await p.evaluate(async ([id, seed]) => {
         const G = Game, m = document.querySelector('#modal'), card = document.querySelector('#modalCard'), tick = () => new Promise(f => setTimeout(f, 0));
