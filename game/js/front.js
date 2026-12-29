@@ -286,7 +286,7 @@
     requestAnimationFrame(loop);
   }
   function show(name, to) {
-    root.hidden = false; root.className = name; ui.textContent = ''; aim = to;
+    root.hidden = false; root.className = name; ui.textContent = ''; aim = to; window.Music.play();
     if (!showing) { showing = true; pan = to; before = performance.now(); due = 0; requestAnimationFrame(loop); }
   }
 
@@ -305,6 +305,16 @@
     c.className = 'fs-logo'; c.setAttribute('aria-hidden', 'true');
     return c;
   }
+  /* the music button, on every one of these screens. The first click anywhere is what lets the browser play sound,
+   * so if that click lands here while the music is already set to on, it starts the tune and does not switch it off. */
+  (function () {
+    if (!window.Music.supported) return;
+    var first = false, b = button('fs-btn fs-music', function (ev) { if (!(first && window.Music.on())) window.Music.set(!window.Music.on()); first = false; label(); if (ev.detail) b.blur(); });
+    function label() { b.textContent = ''; b.appendChild(px(window.Music.on() ? 'Music on' : 'Music off', 4, window.Music.on() ? '#8ff5df' : '#b9a3d2')); }
+    window.addEventListener('pointerdown', function () { first = window.Music.waiting(); }, true);
+    window.addEventListener('keydown', function () { first = window.Music.waiting(); }, true);
+    label(); root.appendChild(b);
+  })();
   var go = null;                       // what Enter or the space bar does on the title
   function title(onStart, onFeedback) {
     show('fs-on-title', 0);
@@ -423,10 +433,11 @@
   }
   window.addEventListener('keydown', function (ev) {
     if (root.hidden || !document.querySelector('#modal').hidden) return;
+    var here = document.activeElement; if (here && here.tagName === 'BUTTON' && !here.classList.contains('fs-start') && root.contains(here) && ev.code !== 'ArrowDown' && ev.code !== 'ArrowUp') return;   // the button in focus gets the key
     if (go && (ev.code === 'Enter' || ev.code === 'Space' || ev.code === 'NumpadEnter')) { ev.preventDefault(); if (!ev.repeat) go(); return; }
     var step = ev.code === 'ArrowDown' ? 1 : ev.code === 'ArrowUp' ? -1 : 0;
     if (step && !go && ui.querySelector('.fs-case')) { var all = Array.prototype.slice.call(ui.querySelectorAll('.fs-case')), at = all.indexOf(document.activeElement); ev.preventDefault(); all[at < 0 ? (step > 0 ? 0 : all.length - 1) : (at + step + all.length) % all.length].focus(); }
   });
 
-  window.FrontScreen = { title: title, menu: menu, player: player, scores: scores, feedback: feedback, hide: function () { showing = false; root.hidden = true; ui.textContent = ''; go = null; }, shown: function () { return showing; } };
+  window.FrontScreen = { title: title, menu: menu, player: player, scores: scores, feedback: feedback, hide: function () { showing = false; window.Music.stop(); root.hidden = true; ui.textContent = ''; go = null; }, shown: function () { return showing; } };
 })();
