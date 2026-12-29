@@ -4,17 +4,17 @@
 (function () {
   'use strict';
 
-  var IO = 'Access: IO in the tibia', BLOOD = 'Blood 160 mL (10 mL/kg)', FAST = 'FAST scan', SURGEON = 'Surgeon called', WARM = 'Kept warm';
-  var BOLUS = 'Only one crystalloid bolus, 160 to 320 mL, or straight to blood', TXA = 'Tranexamic acid 240 mg';
+  var IO = 'Access: IO in the tibia', BLOOD = 'Blood 160 mL (10 mL/kg)', FAST = 'FAST scan', SURGEON = 'Surgeon called';
+  var BOLUS = 'volume', TXA = 'Tranexamic acid 240 mg';
 
   function assign() { return Object.assign.apply(Object, [{}].concat([].slice.call(arguments))); }
-  function rename(rows, from, to) { rows.forEach(function (r) { if (r.label === from) r.label = to; }); return rows; }
+  function rename(rows, from, to) { rows.forEach(function (r) { if (r.label === from || r.id === from) r.label = to; }); return rows; }
 
   /* ------------------------------------------------------------------- easy */
   var easy = {
-    choices: { 'Tranexamic acid': { auto: 1 } },
+    choices: { 'Crystalloid bolus': { auto: 1 }, 'Tranexamic acid': { auto: 1 } },
     questions: { shock: { keep: [0, 2, 3] }, after_bolus: 'skip' },
-    harm: { ct: 15, ct_steady: 5, picu: 10, rsi: 5 },
+    harm: { ct: 15, ct_steady: 5, picu: 10, rsi: 5, cryst3: 10 },
     props: {
       sources: 'Graded to the ATLS 11th edition xABCDE sequence as summarized by Ramasamy (Injury 2026), with pediatric points from the Pediatric Traumatic Hemorrhagic Shock Consensus Conference (Russell et al., J Trauma Acute Care Surg 2023). Doses were approved by the course physician. This is a teaching simulation, not a clinical protocol.',
       // once blood is running the team sends for the massive transfusion pack and gives tranexamic acid, and says so
@@ -30,11 +30,11 @@
     score: function (G, q, K) {
       var H = function (id) { return G.has(id); };
       return assign(q, {
-        critical: window.Tiers.pick(q.critical, [[IO, 13], [BLOOD, 14], [FAST, 5], [SURGEON, 7], [WARM, 6]]),
+        critical: window.Tiers.pick(q.critical, [[IO, 15], [BLOOD, 17], [FAST, 5], [SURGEON, 8]]),
         reassess: [H('re_blood'), H('re_blood')],
         adjuncts: [[H('dispo_or'), 10, 'dispo']],
         questions: { shock: 10 },
-        notes: q.notes.filter(function (n) { return !/crystalloid|tranexamic/i.test(n); }),
+        notes: q.notes.filter(function (n) { return !/tranexamic/i.test(n); }),
         teach: assign(q.teach, {
           blood: ['Give blood early', 'Give 10 mL/kg, 160 mL for this child, as soon as there is a line. Reassess, and give it again while she bleeds.'],
           stop: ['Stop at the threat', 'The threat in this child is C. Once you have felt cold, mottled hands, get access and give blood before you go on to disability and exposure.']
@@ -54,9 +54,9 @@
     find: { id: 'back', label: 'Found the step-off in the lower spine' },
     score: function (G, q, K) {
       var rows = window.Tiers.pick(q.critical, [
-        ['Said she is in shock at a normal pressure', 8], [IO, 8], [BOLUS, 4], [BLOOD, 9], ['Massive transfusion protocol', 3], [TXA, 2], [FAST, 4], [SURGEON, 4], [WARM, 3]
+        ['Said she is in shock at a normal pressure', 8], [IO, 9], [BOLUS, 4], [BLOOD, 11], ['Massive transfusion protocol', 3], [TXA, 2], [FAST, 4], [SURGEON, 4]
       ]);
-      rename(rows, BOLUS, 'Only one saline bolus, or straight to blood');
+      if (G.state.crystN) rename(rows, BOLUS, 'Only one saline bolus');
       rename(rows, TXA, 'Tranexamic acid');
       return assign(q, {
         critical: rows,

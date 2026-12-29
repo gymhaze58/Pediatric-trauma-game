@@ -120,7 +120,7 @@
       p.setAttribute('points', pts.map(function (q) { return q.join(','); }).join(' '));
       p.dataset.region = name;
       p.addEventListener('click', function (ev) { if (!drag) openRegionMenu(name, stagePoint(ev)); });
-      p.addEventListener('mouseenter', function () { if (!drag) setHint(C.regions[name] ? C.regions[name].label : ''); });
+      p.addEventListener('mouseenter', function () { if (!drag) setHint(C.regions[name] ? C.regions[name].label + (underBlanket(name) ? ' (click to take the blanket off or examine)' : '') : ''); });
       p.addEventListener('mouseleave', function () { if (!drag) setHint(''); });
       svg.appendChild(p); polyEls[name] = p;
     });
@@ -134,19 +134,22 @@
   /* ------------------------------------------------------------ context menu */
   var ctx = $('#ctx');
   function closeCtx() { ctx.hidden = true; ctx.textContent = ''; }
+  /** The blanket lies over the trunk and legs. */
+  function underBlanket(name) { return !!(G.state && G.state.blanket) && /^(chest|abdomen|pelvis|._leg)$/.test(name); }
   function openRegionMenu(name, pt) {
     if (!G.running || G.ended || G.pauseDepth) return;
     var reg = C.regions[name]; if (!reg) return;
     ctx.textContent = '';
     ctx.appendChild(el('div', 'ctx-title', reg.label));
-    reg.items.forEach(function (it) {
+    var items = underBlanket(name) ? [{ id: 'blanket_off', label: 'Take the warm blanket off' }].concat(reg.items) : reg.items;
+    items.forEach(function (it) {
       var b = el('button', null, typeof it.label === 'function' ? it.label(G) : it.label);
       b.type = 'button';
       b.addEventListener('click', function () { closeCtx(); G.act(it.id); });
       ctx.appendChild(b);
     });
     ctx.hidden = false;
-    var w = 340, h = 40 + reg.items.length * 48;
+    var w = ctx.offsetWidth, h = ctx.offsetHeight;
     ctx.style.left = Math.min(Math.max(pt.x + 14, 310), 1310 - w) + 'px';
     ctx.style.top = Math.min(Math.max(pt.y - 20, 74), 890 - h) + 'px';
   }

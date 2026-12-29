@@ -109,3 +109,12 @@ Report: what you changed (files), test table with scores, anything uncertain. No
 - Easy case 2: if a tube fails on a closed airway the team does the needle cricothyroidotomy.
 - Easy case 5: whoever bags him holds the jaw; the operating room with neurosurgery called earns 6 of 10.
 - Epinephrine stays as a wrong answer in the medium questions although the order is off the menu.
+
+## Changes asked for by the course physician, 2026-12-28 (these win over the text above)
+- Warming is not graded, taught or prompted on any level. The blanket stays as equipment, and clicking the trunk or legs offers "Take the warm blanket off". Temperature drifts but has no effect on bleeding.
+- Freed points: case 1 hard gas 2; easy access 7, surgeon 4; medium access 6, blood 9. Case 2 burn fluids: hard 4, medium 4, easy 3 (new row). Case 4 hard access 9, blood 11; easy access 15, blood 17, surgeon 8; medium access 9, blood 11. Case 5 hard bag-mask 6, hyperosmolar 7; easy bag-mask 10, 3% saline 10; medium bag-mask 7, 3% saline 8.
+- Orders in every case on every level: point of care blood gas with electrolytes and H/H (`gas`), blood gas with co-oximetry (`cohb`, also counts as `gas`), IV fluid bolus (`bolus`), calculate and start burn fluids (`burn_fluids`). Each case gives its values in `C.gas(G)` and, for case 2, `C.cohb(G)`. The gas shows the glucose, so it also earns the glucose points in cases 1 and 5.
+- Easy now has the saline bag (20 tools, 18 orders). The team works out the volume on easy as on medium. Harm on easy adds cryst 5 (case 1), bolus 5 (case 2), cryst3 10 (case 4). Medium has 25 orders.
+- Case 2: bolus dialog (200 mL no penalty, more than 200 mL in total costs 5) and burn fluid calculation (wrong rate is caught by the nurse, no penalty) appear on every level.
+- Feedback names a saline bolus only if one was given (`C.bloodTeach`, `C.bloodCore` in case 1; `s.crystN` in case 4).
+- "Three points for the room" are always the case's own three core lines, so nothing listed under "Missed or late" is repeated.

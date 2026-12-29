@@ -191,7 +191,6 @@ window.CASES.case5 = (function () {
     K.cue(G, 'drift', bleeding(s) && !s.rolled && s.tube && s.blood > SHOWS + 1.4, 'anesthesia', 'His heart rate is climbing and his pressure is drifting down. Why would that be?');
     K.cue(G, 'wet', bleeding(s) && !s.rolled && s.blood > SHOWS + 2.6, 'nurse', 'The sheet under his head is wet.');
     K.cue(G, 'soaks', s.dressing && !s.staples && G.t > (s.dressAt || 0) + 35, 'nurse', 'That dressing is holding for now, but it is starting to stain.');
-    K.cue(G, 'cold', s.temp < 34.8 && !s.blanket, 'nurse', 'He feels cold, and he\u2019s lying here uncovered.');
 
     if (s.gcsAt && G.t >= s.gcsAt && !G.pauseDepth) { s.gcsAt = 0; G.ask('gcs'); }
 
@@ -562,11 +561,9 @@ window.CASES.case5 = (function () {
   A.binder = function (G) { G.say('nurse', 'His pelvis is stable. I\u2019ll keep the binder ready.'); };
 
   /* ---------------------------------------------------------------------- tests */
-  A.gas = function (G) {
-    K.test(G, 'gas', 'Blood gas with lactate', 25, function () {
-      var s = G.state, p = Math.round(s.co2 + 3);
-      return ['Blood gas', 'pH ' + (7.38 - 0.008 * (p - 40)).toFixed(2) + ', pCO2 ' + p + ', base excess \u22123, lactate ' + (s.blood > SHOWS ? '3.4' : '2.4') + ' mmol/L, sodium 138 mmol/L, Hb ' + (s.blood > SHOWS ? '10.9' : '11.8') + ' g/dL.'];
-    });
+  C.gas = function (G) {
+    var s = G.state, p = Math.round(s.co2 + 3), lost = s.blood > SHOWS;
+    return { ph: 7.38 - 0.008 * (p - 40), co2: p, lact: lost ? 3.4 : 2.4, na: 138, k: 3.8, ca: 1.19, glu: 128, hb: lost ? 10.9 : 11.8 };
   };
   A.cxr = function (G) { K.test(G, 'cxr', 'Portable chest X-ray', 20, function () { return ['Chest X-ray', (G.state.tube ? 'Tube tip 2 cm above the carina. ' : '') + 'Clear lungs, no pneumothorax, no rib fractures.']; }); };
   A.fast = function (G) { K.test(G, 'fast', 'FAST scan', 15, function () { return ['FAST', 'No free fluid. No pericardial effusion. Lung sliding on both sides.']; }); };
@@ -660,24 +657,23 @@ window.CASES.case5 = (function () {
       critical: [
         { label: 'Jaw thrust with the neck held in line', target: '1:00', t: W('jaw'), tiers: [[60, 3], [120, 2], [Infinity, 1]], key: 'open' },
         { label: 'Blood suctioned from the mouth', target: '1:00', t: W('suction'), tiers: [[60, 2], [Infinity, 1]], key: 'open' },
-        { label: 'Bag-mask with 100% oxygen', target: '1:15', t: W('bvm'), tiers: [[75, 5], [120, 3], [Infinity, 1]], key: 'bag' },
+        { label: 'Bag-mask with 100% oxygen', target: '1:15', t: W('bvm'), tiers: [[75, 6], [120, 4], [Infinity, 1]], key: 'bag' },
         { label: 'SpO2 above 94%, systolic above ' + MIN_SBP, target: '1:30, then kept', t: sats, tiers: [[90, 3], [150, 2], [Infinity, 1]], key: 'second' },
         { label: 'Intubated with the neck held in line', target: '2:30', t: W('tube_inline'), tiers: [[150, 6], [210, 4], [Infinity, 2]], key: H('tube_tilt') ? null : 'tube' },
         { label: 'Tube confirmed with capnography', target: 'at once', t: W('capno'), tiers: [[W('tube') + 20, 4], [Infinity, 2]], key: 'capno' },
         { label: 'Ventilation target set, not below 30', target: 'after the tube', t: s.mode === 'hard' ? Infinity : vented ? W('vent_ok') : W('capno'), tiers: vented ? [[Infinity, 3]] : [[-1, 3], [Infinity, 1]], key: 'vent' },
-        { label: '3% saline or mannitol, right dose', target: '2:45', t: W('osm_right'), tiers: [[165, 6], [225, 4], [Infinity, 2]], key: 'osm' },
+        { label: '3% saline or mannitol, right dose', target: '2:45', t: W('osm_right'), tiers: [[165, 7], [225, 5], [Infinity, 2]], key: 'osm' },
         { label: 'Head of the bed at 30 degrees', target: '3:00', t: W('head_up'), tiers: [[180, 3], [Infinity, 2]], key: 'head' },
         { label: 'Neurosurgery called', target: '4:00', t: W('neurosurgeon'), tiers: [[240, 2], [Infinity, 1]], key: 'neuro' },
         { label: 'Log roll', target: '3:30', t: W('back'), tiers: [[210, 2], [Infinity, 1]], key: 'roll' },
         { label: 'Pressure on the scalp wound', target: '3:45', t: W('pressure'), tiers: [[225, 2], [Infinity, 1]], key: H('back') ? 'scalp' : 'roll' },
-        { label: 'Scalp wound closed with staples', target: 'before leaving', t: W('staple'), tiers: [[Infinity, 2]], key: H('back') ? 'scalp' : 'roll' },
-        { label: 'Rewarmed', target: 'before leaving', t: W('blanket'), tiers: [[Infinity, 2]], key: 'blanket' }
+        { label: 'Scalp wound closed with staples', target: 'before leaving', t: W('staple'), tiers: [[Infinity, 2]], key: H('back') ? 'scalp' : 'roll' }
       ],
       stop: { ok: helped < Infinity && (helped <= first || helped <= W('airway') + 30), note: 'You moved on through the survey before opening his airway.' },
       treated: breathing,
       reassess: [H('re_airway') || H('re_breathing'), H('re_disability')],
       regions: [['sec_head', 'head and face'], ['sec_neck', 'neck'], ['sec_chest', 'chest wall'], ['sec_abdo', 'abdomen'], ['sec_pelvis', 'pelvis'], ['sec_legs', 'legs'], ['sec_larm', 'left arm'], ['sec_rarm', 'right arm'], ['back', 'back (log roll)']],
-      adjuncts: [[sent, 3, 'dispo'], [s.tube && H('dispo_ct'), 2, 'dispo'], [H('glucose'), 2, 'glucose'], [H('gas'), 2], [H('cxr'), 1]],
+      adjuncts: [[sent, 3, 'dispo'], [s.tube && H('dispo_ct'), 2, 'dispo'], [H('glucose') || H('gas'), 2, 'glucose'], [H('gas'), 2], [H('cxr'), 1]],
       questions: { gcs: 5, cushing: 5 },
       notes: notes,
       teach: {
@@ -692,7 +688,6 @@ window.CASES.case5 = (function () {
         neuro: ['Call neurosurgery early', 'A blown pupil needs a neurosurgeon. Call while you treat, so the operating room is ready when the scan is done.'],
         roll: ['Look at the back of every injured child', 'He had a 6 cm scalp wound that could not be seen from the front. Children can lose a lot of blood from the scalp. A pulse that climbs in a child with a head injury means bleeding until proven otherwise.'],
         scalp: ['Stop scalp bleeding at once', 'Press firmly, then close the wound with staples. It takes a minute and protects his blood pressure, which his brain depends on.'],
-        blanket: ['Rewarm to normal', 'He arrived at 35.0 \u00b0C. Cold blood clots poorly. Cover him and use warm fluids, but don\u2019t overheat him: fever harms an injured brain.'],
         glucose: ['Check the glucose in every unconscious child', 'Low glucose can cause coma, and it harms an injured brain. A bedside test takes seconds.'],
         dispo: ['CT, then the operating room', 'Once the airway is secure he needs a head CT, then the operating room with neurosurgery. The scan shows the surgeon where to open.'],
         stop: ['Stop at the threat', 'The first threat in this child is A. Open and clear the airway before you go on to circulation and pupils.']

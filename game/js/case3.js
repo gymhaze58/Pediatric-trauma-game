@@ -122,7 +122,6 @@ window.CASES.case3 = (function () {
     K.cue(G, 'up', open(G) && !s.asleep && s.x < 20, 'patient', 'That\u2019s better. I can breathe.');
     K.cue(G, 'again', G.has('dec') && shut && s.x >= SOME, 'nurse', 'The hissing at the needle has stopped, and his sats are slipping again.');
     K.cue(G, 'again2', G.has('dec') && shut && !pushed(s) && s.x >= TENSE + 5, 'nurse', 'He\u2019s working hard to breathe again, just like when he came in.');
-    K.cue(G, 'cold', s.temp < 35.9 && !s.blanket, 'nurse', 'He\u2019s getting cold lying there uncovered.');
     // the second question belongs to the moment the numbers have come up; it waits if the team is about to finish something
     if ((s.needle || s.finger) && open(G) && !s.drain && !s.arrest && s.v.spo2 >= 96.5 && !G.answers.next && !G.busy('chest_tube') && !G.pauseDepth
       && G.tasks.every(function (t) { return t.left > 0.5; })) G.ask('next');
@@ -498,12 +497,10 @@ window.CASES.case3 = (function () {
         + ' No fluid in either chest. No pericardial effusion' + (s.x >= TENSE ? ', and the heart is small and poorly filled' : '') + '. No free fluid in the abdomen or pelvis.'];
     });
   };
-  A.gas = function (G) {
-    K.test(G, 'gas', 'Blood gas with lactate', 25, function () {
-      var x = G.state.x;
-      return ['Blood gas', x >= TENSE ? 'pH 7.18, pCO2 59, base excess \u22127, PaO2 46 mmHg, lactate 5.2 mmol/L. Not enough oxygen, not enough ventilation, and poor perfusion.'
-        : 'pH 7.33, pCO2 43, base excess \u22123, lactate 2.9 mmol/L, PaO2 above 100 mmHg. Lactate should clear now that he is perfusing.'];
-    });
+  C.gas = function (G) {
+    var tense = G.state.x >= TENSE;
+    return { ph: tense ? 7.18 : 7.33, co2: tense ? 59 : 43, lact: tense ? 5.2 : 2.9, na: 139, k: 4.0, ca: 1.21, glu: 128, hb: 12.1,
+      note: tense ? 'PaO2 46 mmHg. Not enough oxygen, not enough ventilation, and poor perfusion.' : 'PaO2 above 100 mmHg. Lactate should clear now that he is perfusing.' };
   };
 
   /* ---------------------------------------------------------------------- calls */

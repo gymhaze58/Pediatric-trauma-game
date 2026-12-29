@@ -3,7 +3,7 @@
 const { chromium } = require('playwright');
 const URL = process.env.URL || 'http://localhost:8765/index.html';
 const RIGHT = {        // the right option of each order dialog
-  'Crystalloid bolus': /^300 mL|^160 mL/, 'Fluids for this burn': /formula/, 'Name the problem': /Tension/, 'Needle decompression': /^Right 2nd/,
+  'Crystalloid bolus': /^300 mL|^160 mL/, 'IV fluid bolus': /^No bolus/, 'Burn fluid calculation': /^900 mL/, 'Name the problem': /Tension/, 'Needle decompression': /^Right 2nd/,
   'Tranexamic acid': /240 mg/, 'Ventilator': /^30 to 35/, '3% saline': /^75 mL/, 'Mannitol': /^12\.5 g|^25 g/, 'IV fluid': /slowly/,
   'Rapid sequence intubation': /cuffed 5\.0 tube|with a 6\.0 open|front of the collar off/, 'The tube is in': /Capnography/, _site: /^Right 5th/
 };

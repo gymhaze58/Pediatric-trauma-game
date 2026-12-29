@@ -64,6 +64,14 @@ window.CaseKit = function (C, who) {
     if (!G.task(id, label, dur, function () { var r = result(G); G.finding(r[0], r[1], r[2] || {}); if (r[3]) r[3](); })) return false;
     G.mark(id); return true;
   };
+  /** The blood gas card. v = { ph, co2, lact, na, k, ca, glu, hb, note }; bicarbonate, base excess and hematocrit are worked out. */
+  K.gasText = function (v) {
+    var hco3 = 0.0307 * v.co2 * Math.pow(10, v.ph - 6.1);
+    var be = Math.round((1 - 0.014 * v.hb) * (hco3 - 24.8 + (1.43 * v.hb + 7.7) * (v.ph - 7.4)));
+    return 'Gas: pH ' + v.ph.toFixed(2) + ', pCO2 ' + Math.round(v.co2) + ', bicarbonate ' + Math.round(hco3) + ', base excess ' + (be < 0 ? '\u2212' + -be : be) + ', lactate ' + v.lact.toFixed(1) + ' mmol/L.\n'
+      + 'Electrolytes: sodium ' + v.na + ', potassium ' + v.k.toFixed(1) + ', ionized calcium ' + v.ca.toFixed(2) + ' mmol/L, glucose ' + v.glu + ' mg/dL.\n'
+      + 'H/H: hemoglobin ' + v.hb.toFixed(1) + ' g/dL, hematocrit ' + Math.round(v.hb * 3) + '%.' + (v.note ? '\n' + v.note : '');
+  };
   K.needAccess = function (G) {
     if (G.state.iv || G.state.io) return false;
     G.say('nurse', 'I can\u2019t give that. We have no IV or IO access yet.');
@@ -166,9 +174,24 @@ window.CaseKit = function (C, who) {
     nibp: function (G) { G.mon.startNIBP(); G.say('nurse', 'Cycling the blood pressure now.'); },
     blanket: function (G) {
       var s = G.state;
-      if (s.blanket) { G.say('nurse', He + ' is already covered.'); return; }
+      if (s.blanket) { G.say('nurse', 'The blanket is on already. Click it if you want it off.'); return; }
       s.blanket = true; G.mark('blanket'); if (K.layers) K.layers(G);
       G.say('nurse', 'Warm blanket on.');
+    },
+    blanket_off: function (G) {
+      if (!G.state.blanket) return;
+      G.state.blanket = false; if (K.layers) K.layers(G);
+      G.say('nurse', 'Blanket off.');
+    },
+    bolus: function (G) { A.crystalloid(G); },
+    // the point of care gas: each case gives its values in C.gas(G), and in C.cohb(G) what co-oximetry adds
+    gas: function (G) { K.test(G, 'gas', 'Point of care blood gas', 25, function () { return ['Point of care blood gas', K.gasText(C.gas(G)), { long: true }]; }); },
+    cohb: function (G) {
+      if (!K.test(G, 'cohb', 'Blood gas with co-oximetry', 20, function () {
+        var o = C.cohb ? C.cohb(G) : { text: 'Carboxyhemoglobin 1%, methemoglobin 0.8%.' };
+        return ['Blood gas with co-oximetry', 'Co-oximetry: ' + o.text + '\n' + K.gasText(C.gas(G)), { long: true }, o.after];
+      })) return;
+      G.mark('gas');                       // the same sample gives everything the plain gas does
     },
     pressure: say('nurse', 'There is no bleeding there to press on.'),
     tourniquet: say('nurse', 'I don\u2019t see a limb that is bleeding. I\u2019ll keep the tourniquet to hand.'),
@@ -178,13 +201,12 @@ window.CaseKit = function (C, who) {
     jaw: say('nurse', His + ' airway is open without a jaw thrust.'),
     vent: function (G) { if (G.state.tube) A.capno(G); else G.say('nurse', He + ' isn\u2019t intubated, so there is nothing to connect.'); },
     collar: say('nurse', 'No neck pain or midline tenderness. I\u2019ll hold off on a collar unless you find something.'),
-    sheets: say('nurse', He + ' has no burns to cover. I\u2019ll get a warm blanket if you want ' + him + ' covered.'),
+    sheets: say('nurse', He + ' has no burns to cover.'),
     burn_fluids: say('nurse', He + ' has no burns.'),
     ice: say('nurse', He + ' has no burns to cool, and ice would make ' + him + ' colder.'),
     hyper: say('nurse', 'What are we treating? ' + His + ' pupils are equal and ' + he + ' has no signs of raised pressure in the head.'),
     head_up: say('nurse', 'I\u2019d keep ' + him + ' flat for now.'),
     fluorescein: function (G) { K.found(G, 'fluorescein', null, 'Eye examination', 'No fluorescein uptake. Both corneas are intact.'); },
-    cohb: function (G) { K.test(G, 'cohb', 'Co-oximetry', 12, function () { return ['Co-oximetry', 'Carboxyhemoglobin 1%, methemoglobin 0.8%.']; }); },
     o2_wean: say('nurse', 'I\u2019d rather leave the oxygen alone while we\u2019re still finding out what is wrong.'),
     glucose: function (G) { K.test(G, 'glucose', 'Bedside glucose', 8, function () { return ['Glucose', '128 mg/dL.']; }); },
     cbc: function (G) { K.test(G, 'cbc', 'CBC and coagulation', 40, function () { return ['CBC and coagulation', 'Hb 12.1 g/dL, platelets 260, INR 1.1, fibrinogen 240 mg/dL.']; }); },
@@ -276,12 +298,12 @@ window.CaseKit = function (C, who) {
       ['back', 'Log roll and examine the back'], ['sample', 'Take a SAMPLE history'], ['fluorescein', 'Examine the eyes with fluorescein']
     ] },
     { title: 'Tests', items: [
-      ['gas', 'Blood gas with lactate'], ['cohb', 'Carboxyhemoglobin by co-oximetry'], ['cross', 'Type and crossmatch'], ['cbc', 'CBC and coagulation'],
+      ['gas', 'Point of care blood gas with electrolytes and H/H'], ['cohb', 'Blood gas with co-oximetry'], ['cross', 'Type and crossmatch'], ['cbc', 'CBC and coagulation'],
       ['glucose', 'Bedside glucose'], ['fast', 'FAST scan (with chest views)'], ['cxr', 'Chest X-ray'], ['pxr', 'Pelvis X-ray']
     ] },
     { title: 'Drugs and treatments', items: [
       ['fentanyl', 'Fentanyl 1 microgram/kg IV'], ['rsi', 'Rapid sequence intubation'], ['capno', 'Confirm the tube with capnography'], ['o2_wean', 'Turn the oxygen down, target SpO2 94 to 98%'],
-      ['epi', 'Start an epinephrine infusion'], ['burn_fluids', 'Start burn fluids by formula'], ['ice', 'Cool burns with ice packs'],
+      ['epi', 'Start an epinephrine infusion'], ['bolus', 'Give an IV fluid bolus'], ['burn_fluids', 'Calculate and start burn fluids'], ['ice', 'Cool burns with ice packs'],
       ['head_up', 'Raise the head of the bed to 30 degrees'], ['mtp', 'Activate massive transfusion protocol']
     ] },
     { title: 'Call for help', items: [
@@ -350,7 +372,6 @@ window.CaseKit = function (C, who) {
     reassess: ['Reassess after every treatment', 'Go back and examine again after each treatment. The primary survey is a loop.'],
     secondary: ['Finish head to toe', 'The secondary survey covers every region, the back, and a SAMPLE history. Missed injuries hide in the places nobody looked.'],
     early2: ['Secondary survey waits', 'Do not start the head-to-toe examination until the primary survey is complete and the life threats are treated.'],
-    blanket: ['Keep the child warm', 'Children lose heat quickly. Hypothermia worsens coagulopathy, so cover the child as soon as the examination allows.'],
     capno: ['Confirm every tube with capnography', 'A sustained CO2 waveform is the best evidence that the tube is in the trachea. Breath sounds, mist and the pulse oximeter can all mislead.'],
     dispo: ['Choose the destination with the threat in mind', 'Send the child where the next life-saving step can happen.']
   };
@@ -359,12 +380,12 @@ window.CaseKit = function (C, who) {
   window.CaseKit.COMMON = Object.assign({}, TEACH, {
     o2: ['Oxygen for every badly injured child', 'High-flow oxygen from the start, and keep it on until the threat is dealt with.'],
     surgeon: ['Call the surgeon early', 'Call as soon as you see an injury that needs an operation. Do not wait for the full workup.'],
-    blood: ['Blood early, not more crystalloid', 'One crystalloid bolus is acceptable. If the child in hemorrhagic shock is still not stable, give blood at 10 mL/kg.'],
+    blood: ['Give blood early', 'A child in hemorrhagic shock needs blood. Give 10 mL/kg through a warmer, then look for signs of shock again.'],
     txa: ['Tranexamic acid within 3 hours', 'Consider it early in hemorrhagic shock. No pediatric dose is established. This game uses 15 mg/kg, maximum 1 g.'],
     cross: ['Tell the blood bank', 'Send a type and crossmatch with the first blood drawn, so that crossmatched units follow the emergency ones.'],
     gas: ['Lactate and base excess show hidden shock', 'They track how deep the shock is while the pressure and the early hemoglobin still look normal.']
   });
-  var EXTRA_ORDER = ['dispo', 'stop', 'order', 'reassess', 'early2', 'secondary', 'capno', 'blanket'];
+  var EXTRA_ORDER = ['dispo', 'stop', 'order', 'reassess', 'early2', 'secondary', 'capno'];
   /**
    * q = {
    *   critical: [{ label, target: 'text', t: seconds or Infinity, tiers: [[by, points], ...], key }]   adds up to 45; first tier is full marks
@@ -432,12 +453,10 @@ window.CaseKit = function (C, who) {
     var grade = total >= 90 ? 'A' : total >= 80 ? 'B' : total >= 70 ? 'C' : total >= 60 ? 'D' : 'F', capped = false;
     if (H('arrest') && /[ABC]/.test(grade)) { grade = 'D'; capped = true; }
 
-    var pri = ['arrest'].concat(q.priority, EXTRA_ORDER), top3 = [];
+    // the points for the room are the case's own lessons; what was missed is listed above them and is not repeated
+    var pri = ['arrest'].concat(q.priority, EXTRA_ORDER), top3 = q.core.slice(0, 3);
     function rank(t) { var n = pri.indexOf(t.key); return t.harm ? -1 : n < 0 ? 99 : n; }
     teach.sort(function (a, b) { return rank(a) - rank(b); });
-    teach.forEach(function (t) { if (!t.harm && top3.length < 3 && pri.indexOf(t.key) >= 0) top3.push(t.text); });
-    teach.forEach(function (t) { if (t.harm && top3.length < 3) top3.push(t.text); });
-    q.core.forEach(function (c) { if (top3.length < 3) top3.push(c); });
 
     return {
       total: total, grade: grade, capped: capped, harmPts: harmPts,

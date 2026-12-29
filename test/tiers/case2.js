@@ -32,7 +32,8 @@ const plays = {
     await t.adv(3); await t.act('airway'); await t.act('breathing'); await t.act('circ'); await t.adv(3); await t.act('disability');
     await t.adv(3); await t.act('expose'); await t.drop('burn_sheet', 'chest'); await t.drop('blanket', 'abdomen'); await t.act('burn_center');
     await t.act('gas'); await t.act('cxr');
-    if (!easy) { await t.act('cohb'); await t.act('fentanyl'); await t.drop('saline_bag', 'pole'); await t.page.waitForTimeout(100); console.log('after fluids, dialog:', await t.modal()); }
+    if (!easy) await t.act('cohb');
+    await t.act('fentanyl'); await t.act('burn_fluids'); await t.page.waitForTimeout(100); console.log('fluids dialog:', await t.modal()); await t.pick('900 mL');
     await t.adv(27); if (!easy) await t.answer('reads carboxyhemoglobin');
     for (const a of easy ? ['sample', 'sec_headneck', 'sec_chest', 'sec_abdopelvis', 'sec_limbs', 'back'] : ['sample', 'sec_head', 'sec_neck', 'sec_chest', 'sec_abdo', 'sec_pelvis', 'sec_legs', 'sec_larm', 'sec_rarm', 'back']) { await t.adv(5); await t.act(a); }
     await wait(t); await t.shot('treated');

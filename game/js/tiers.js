@@ -12,17 +12,16 @@ window.TIERS = {
   common: {
     easy: {
       tools: ['stethoscope', 'penlight', 'us_probe', 'nrb_mask', 'suction', 'bvm', 'video_laryngoscope', 'gauze', 'tourniquet', 'stapler',
-        'iv_kit', 'io_driver', 'blood_bag', 'hypertonic', 'decompression_needle', 'chest_tube', 'shears', 'burn_sheet', 'blanket'],
-      orders: ['scan', 'expose', 'back', 'sample', 'gas', 'fast', 'cxr', 'fentanyl', 'rsi', 'surgeon', 'neurosurgeon', 'burn_center',
-        'dispo_ct', 'dispo_or', 'dispo_picu'],
-      // wording for the session summary where the shared text names something this tier does not offer
-      summary: { blood: ['Give blood early', 'A child in hemorrhagic shock needs blood. Give 10 mL/kg through a warmer, then look for signs of shock again.'] }
+        'iv_kit', 'io_driver', 'saline_bag', 'blood_bag', 'hypertonic', 'decompression_needle', 'chest_tube', 'shears', 'burn_sheet', 'blanket'],
+      orders: ['scan', 'expose', 'back', 'sample', 'gas', 'cohb', 'fast', 'cxr', 'fentanyl', 'rsi', 'bolus', 'burn_fluids', 'surgeon', 'neurosurgeon', 'burn_center',
+        'dispo_ct', 'dispo_or', 'dispo_picu']
+      // summary: { key: [title, text] } would reword the session summary where the shared text names something this tier lacks
     },
     medium: {
       tools: ['stethoscope', 'penlight', 'us_probe', 'nrb_mask', 'suction', 'jaw_thrust', 'bvm', 'video_laryngoscope', 'gauze', 'tourniquet',
         'pelvic_binder', 'stapler', 'iv_kit', 'io_driver', 'saline_bag', 'blood_bag', 'txa_syringe', 'hypertonic', 'decompression_needle',
         'chest_tube', 'cric_needle', 'shears', 'c_collar', 'burn_sheet', 'blanket'],
-      orders: ['scan', 'expose', 'back', 'sample', 'gas', 'cohb', 'cross', 'glucose', 'fast', 'cxr', 'fentanyl', 'rsi', 'capno', 'burn_fluids',
+      orders: ['scan', 'expose', 'back', 'sample', 'gas', 'cohb', 'cross', 'glucose', 'fast', 'cxr', 'fentanyl', 'rsi', 'capno', 'bolus', 'burn_fluids',
         'head_up', 'mtp', 'anesthesia', 'surgeon', 'neurosurgeon', 'burn_center', 'dispo_ct', 'dispo_or', 'dispo_picu', 'dispo_burn'],
       extra: { case1: ['tq_time'] }          // orders one case needs on top of the shared list
     }
@@ -143,7 +142,7 @@ window.Tiers = (function () {
   /** Hard's critical rows by label, in the order given, with each row worth the tier's points. */
   function pick(critical, list) {
     return list.map(function (p) {
-      var row = critical.filter(function (c) { return c.label === p[0]; })[0];
+      var row = critical.filter(function (c) { return c.label === p[0] || c.id === p[0]; })[0];
       if (!row) throw new Error('Tiers.pick: no critical row "' + p[0] + '"');
       var full = row.tiers[0][1];
       var tiers = row.tiers.map(function (t, i) { return [t[0], i ? Math.max(0.5, half(t[1] * p[1] / full)) : p[1]]; });

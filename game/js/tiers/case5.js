@@ -11,6 +11,8 @@
   var TUBE_TEACH = ['GCS 8 or less needs a tube', 'He has no gag and a GCS of 6. Bag him until his SpO2 is safe, then intubate.'];
   var OSM_TEACH = ['Bring the pressure down with 3% saline', 'A blown pupil with a slow pulse and high pressure is herniation. Give 3% saline at once, 2 to 5 mL/kg. Don\u2019t wait for the scan.'];
 
+  /** A bolus when the pressure is low or blood has been lost, else just keep the line open (as the case judges it). */
+  function fluid(G) { return G.state.v.sbp < 95 || G.state.blood > 13.2 ? 1 : 0; }
   /** Hard's rows by their label, in the tier's points, with the labels the tier can show. */
   function rows(q, list, names) {
     var out = window.Tiers.pick(q.critical, list);
@@ -50,7 +52,8 @@
         'Rapid sequence intubation': { confirm: 2 },
         'The tube is in': { auto: 2 },
         'Ventilator': { auto: 2 },
-        '3% saline': { auto: 1 }
+        '3% saline': { auto: 1 },
+        'IV fluid': { auto: fluid }
       },
       questions: { gcs: 'skip', cushing: { keep: [0, 2, 3] } },
       harm: { ct: 15, unsafe: 15, open_wound: 10 },
@@ -58,12 +61,11 @@
         var s = G.state;
         q.critical = rows(q, [
           ['Blood suctioned from the mouth', 5],
-          ['Bag-mask with 100% oxygen', 8],
+          ['Bag-mask with 100% oxygen', 10],
           ['Intubated with the neck held in line', 10],
-          ['3% saline or mannitol, right dose', 8],
+          ['3% saline or mannitol, right dose', 10],
           ['Neurosurgery called', 5],
-          ['Pressure on the scalp wound', 5],
-          ['Rewarmed', 4]
+          ['Pressure on the scalp wound', 5]
         ], NAMES);
         q.critical.forEach(function (r) { if (r.label === 'Pressure on the scalp wound') r.key = 'scalp'; });
         q.adjuncts = [[s.tube && (G.has('dispo_ct') || (G.has('dispo_or') && G.has('neurosurgeon'))), 6, 'dispo'], [s.tube && G.has('dispo_ct'), 4, 'dispo']];
@@ -94,8 +96,7 @@
         'The tube is in': { keep: [0, 1, 2] },
         'Ventilator': { auto: 2 },
         '3% saline': { auto: 1 },
-        // a bolus when the pressure is low or blood has been lost, else just keep the line open (as the case judges it)
-        'IV fluid': { auto: function (G) { return G.state.v.sbp < 95 || G.state.blood > 13.2 ? 1 : 0; } }
+        'IV fluid': { auto: fluid }
       },
       find: { id: 'back', label: 'Found the scalp wound at the back of the head' },
       score: function (G, q) {
@@ -104,18 +105,17 @@
         q.critical = rows(q, [
           ['Jaw thrust with the neck held in line', 4],
           ['Blood suctioned from the mouth', 3],
-          ['Bag-mask with 100% oxygen', 6],
+          ['Bag-mask with 100% oxygen', 7],
           ['Intubated with the neck held in line', 7],
           ['Tube confirmed with capnography', 4],
-          ['3% saline or mannitol, right dose', 7],
+          ['3% saline or mannitol, right dose', 8],
           ['Head of the bed at 30 degrees', 3],
           ['Neurosurgery called', 3],
           ['Log roll', 3],
           ['Pressure on the scalp wound', 2],
-          ['Scalp wound closed with staples', 1],
-          ['Rewarmed', 2]
+          ['Scalp wound closed with staples', 1]
         ], NAMES);
-        q.adjuncts = [[sent, 4, 'dispo'], [s.tube && H('dispo_ct'), 3, 'dispo'], [H('glucose'), 2, 'glucose'], [H('gas'), 1]];
+        q.adjuncts = [[sent, 4, 'dispo'], [s.tube && H('dispo_ct'), 3, 'dispo'], [H('glucose') || H('gas'), 2, 'glucose'], [H('gas'), 1]];
         q.questions = { gcs: 5, cushing: 5 };
         q.teach = Object.assign({}, q.teach, {
           tube: TUBE_TEACH,

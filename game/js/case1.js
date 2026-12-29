@@ -147,7 +147,6 @@ window.CASES.case1 = (function () {
     cue(G, 'drowsy', s.eff >= 32, 'nurse', 'He\u2019s getting drowsy and his hands are cold.');
     cue(G, 'agonal', s.eff >= 40, 'nurse', 'He is barely responding now!');
     cue(G, 'better', s.tq && s.bloodDone > 0 && s.eff < 14, 'patient', 'Can I have some water? My arm still hurts.');
-    cue(G, 'cold', s.exposed && !s.blanket && s.temp < 36.0, 'nurse', 'He is shivering. He\u2019s lying here uncovered.');
 
     if (G.t - s.lastPush >= 0.5) { s.lastPush = G.t; pushVitals(G); layers(G); }
   };
@@ -437,7 +436,7 @@ window.CASES.case1 = (function () {
   };
   A.blanket = function (G) {
     var s = G.state;
-    if (s.blanket) { G.say('nurse', 'He is already covered.'); return; }
+    if (s.blanket) { G.say('nurse', 'The blanket is on already. Click it if you want it off.'); return; }
     s.blanket = true; G.mark('blanket'); layers(G);
     G.say('nurse', 'Warm blanket on.');
   };
@@ -486,12 +485,9 @@ window.CASES.case1 = (function () {
       return ['Blood bank', 'Type and crossmatch received. O-negative uncrossmatched blood is in the bay fridge now. Crossmatched units in about 40 minutes.'];
     });
   };
-  A.gas = function (G) {
+  C.gas = function (G) {
     var d = G.state.eff;
-    var lact = (2 + (d - 10) * 0.25).toFixed(1), be = (-(d - 8) * 0.6).toFixed(0), ph = (7.40 - (d - 10) * 0.008).toFixed(2);
-    test(G, 'gas', 'Venous gas with lactate', 25, function () {
-      return ['Blood gas', 'pH ' + ph + ', pCO2 32, base excess ' + be + ', lactate ' + lact + ' mmol/L, Hb 11.0 g/dL. The early hemoglobin does not show how much he has lost.'];
-    });
+    return { ph: 7.40 - (d - 10) * 0.008, co2: 32, lact: 2 + (d - 10) * 0.25, na: 138, k: 3.9, ca: 1.18, glu: 142, hb: 11.0, note: 'The early hemoglobin does not show how much he has lost.' };
   };
   A.cbc = function (G) {
     test(G, 'cbc', 'CBC and coagulation', 40, function () {
@@ -634,7 +630,7 @@ window.CASES.case1 = (function () {
       { id: 'sample', label: 'Take a SAMPLE history' }
     ] },
     { title: 'Tests', items: [
-      { id: 'gas', label: 'Blood gas with lactate' },
+      { id: 'gas', label: 'Point of care blood gas with electrolytes and H/H' }, { id: 'cohb', label: 'Blood gas with co-oximetry' },
       { id: 'cross', label: 'Type and crossmatch' },
       { id: 'cbc', label: 'CBC and coagulation' },
       { id: 'glucose', label: 'Bedside glucose' },
@@ -677,7 +673,7 @@ window.CASES.case1 = (function () {
     },
     after_bolus: {
       stem: function (G, debrief) {
-        if (debrief) return 'A bleeding 30 kg child has had one fluid bolus. The heart rate is still 150 and capillary refill is 4 seconds. What next?';
+        if (debrief) return (G.state.crystBoluses ? 'A' : 'Now picture another child. A') + ' bleeding 30 kg child has had one fluid bolus. The heart rate is still 150 and capillary refill is 4 seconds. What next?';
         var v = G.state.v;
         return 'The fluid bolus is in. Heart rate is ' + Math.round(v.hr) + ' and capillary refill is ' + v.crt + ' seconds. What next?';
       },
@@ -723,11 +719,11 @@ window.CASES.case1 = (function () {
     tq_time: ['Note the tourniquet time', 'Write the time of application on the tourniquet and say it aloud. The surgeon needs it to judge limb ischemia.'],
     o2: ['Oxygen for every child in shock', 'High-flow oxygen by non-rebreather costs nothing and raises oxygen delivery while blood is on its way.'],
     access: ['Get access early', 'Use the uninjured arm. If two IV attempts fail in a shocked child, go straight to an intraosseous needle.'],
-    blood: ['Blood, not more saline', 'For a child over 20 kg, one crystalloid bolus is acceptable. If the child is still not stable, give blood at 10 mL/kg. The pediatric consensus is to prioritise blood products over crystalloid.'],
+    blood: ['Give blood early', 'A child in shock from blood loss needs blood. Give 10 mL/kg through a warmer as soon as there is a line, then check for signs of shock again.'],
+    blood_after: ['Blood, not more saline', 'For a child over 20 kg, one crystalloid bolus is acceptable. If the child is still not stable, give blood at 10 mL/kg. The pediatric consensus is to prioritize blood products over crystalloid.'],
     txa: ['Tranexamic acid within 3 hours', 'Consider tranexamic acid early in hemorrhagic shock. No pediatric dose is established. This game uses 15 mg/kg, maximum 1 g.'],
     cross: ['Tell the blood bank', 'Send a type and crossmatch with the first line so crossmatched blood follows the emergency units.'],
     gas: ['Lactate and base excess show hidden shock', 'An early hemoglobin can be normal after acute blood loss. Lactate and base excess track how deep the shock is.'],
-    blanket: ['Keep the child warm', 'Children lose heat quickly. Hypothermia worsens coagulopathy, so cover the child as soon as the examination allows.'],
     surgeon: ['Call the surgeon early', 'A tourniquet is a bridge. The artery needs repair in the operating room.'],
     dispo: ['The operating room, not the scanner', 'A child with an arterial injury and a tourniquet goes to the operating room. CT is for patients who are stable.'],
     xfirst: ['x comes before A', 'You assessed other things before controlling the arterial bleeding. Massive hemorrhage kills faster than airway loss, so it goes first.'],
@@ -737,6 +733,12 @@ window.CASES.case1 = (function () {
     early2: ['Secondary survey waits', 'Do not start the head-to-toe examination until the primary survey is complete and the life threats are treated.'],
     arrest: ['Hypotension is late in children', 'This child held his blood pressure until about a third of his blood volume was gone, then collapsed quickly. Act on heart rate, capillary refill and mental state.']
   };
+  /* Saline is mentioned only to somebody who gave it. */
+  function bloodTeach(boluses) { return boluses ? TEACH.blood_after : TEACH.blood; }
+  function bloodCore(boluses) {
+    return (boluses ? 'One crystalloid bolus at most, then blood at 10 mL/kg.' : 'A child in shock from blood loss needs blood early, 10 mL/kg at a time.') + ' Give tranexamic acid within 3 hours.';
+  }
+  C.bloodTeach = bloodTeach; C.bloodCore = bloodCore;
   function r1(x) { return Math.round(x * 10) / 10; }
   function tstr(t) { return t === Infinity || t == null ? '\u2014' : C_fmt(t); }
   function C_fmt(t) { t = Math.max(0, Math.floor(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
@@ -744,7 +746,10 @@ window.CASES.case1 = (function () {
   C.score = function (G) {
     var s = G.state, W = function (id) { return G.when(id); }, H = function (id) { return G.has(id); };
     var teach = [], timeline = [], notes = [];
-    function need(key) { if (!teach.some(function (t) { return t.key === key; })) teach.push({ key: key, title: TEACH[key][0], text: TEACH[key][1] }); }
+    function need(key) {
+      var t = key === 'blood' ? bloodTeach(s.crystBoluses) : TEACH[key];
+      if (!teach.some(function (x) { return x.key === key; })) teach.push({ key: key, title: t[0], text: t[1] });
+    }
     function row(label, target, t, status) { timeline.push({ label: label, target: target, actual: tstr(t), status: status }); }
 
     /* --- critical actions, 45 --- */
@@ -767,8 +772,7 @@ window.CASES.case1 = (function () {
     p = H('txa') ? 3 : 0;
     crit += p; row('Tranexamic acid', 'before leaving', W('txa'), p ? 'ok' : 'miss'); if (!p) need('txa');
     p = H('cross') ? 2 : 0; crit += p; row('Type and crossmatch', 'before leaving', W('cross'), p ? 'ok' : 'miss'); if (!p) need('cross');
-    p = H('gas') ? 1 : 0; crit += p; row('Blood gas with lactate', 'before leaving', W('gas'), p ? 'ok' : 'miss'); if (!p) need('gas');
-    p = H('blanket') ? 1 : 0; crit += p; row('Warm blanket', 'before leaving', W('blanket'), p ? 'ok' : 'miss'); if (!p) need('blanket');
+    p = H('gas') ? 2 : 0; crit += p; row('Point of care blood gas', 'before leaving', W('gas'), p ? 'ok' : 'miss'); if (!p) need('gas');
     p = H('surgeon') ? 2 : 0; crit += p; row('Surgeon called', 'before leaving', W('surgeon'), p ? 'ok' : 'miss'); if (!p) need('surgeon');
 
     /* --- sequence, 20 --- */
@@ -804,7 +808,7 @@ window.CASES.case1 = (function () {
     var adj = 0;
     if (H('dispo_or') && s.tq) adj += 5; else need('dispo');
     if (H('cbc')) adj += 2;
-    if (H('glucose')) adj += 1;
+    if (H('glucose') || H('gas')) adj += 1;           // the point of care gas reads the glucose too
     if (H('fast') || H('cxr')) adj += 2;
 
     /* --- questions, 10 --- */
@@ -830,20 +834,16 @@ window.CASES.case1 = (function () {
     else if (s.eff < 15) outcome = 'Bleeding controlled at ' + C_fmt(tTq) + ' and volume restored with blood. He left the bay with a heart rate of ' + Math.round(s.v.hr) + ' and a blood pressure of ' + Math.round(s.v.sbp) + '/' + Math.round(s.v.dbp) + '.';
     else outcome = 'Bleeding controlled at ' + C_fmt(tTq) + ', but he was still in shock when the case ended: heart rate ' + Math.round(s.v.hr) + ', capillary refill ' + s.v.crt + ' seconds.';
 
-    // the three points for the room: the most important things missed, padded with the case's core lessons
+    // the three points for the room: the case's own lessons. What was missed is listed above them and is not repeated
     var core = [
       'xABCDE: control exsanguinating external bleeding before the airway. Pressure, then a tourniquet above the wound.',
       'In a child, a normal blood pressure does not rule out shock. Heart rate, capillary refill and mental state change first.',
-      'One crystalloid bolus at most, then blood at 10 mL/kg. Give tranexamic acid within 3 hours.'
+      bloodCore(s.crystBoluses)
     ];
-    var top3 = [];
-    var pri = ['arrest', 'control', 'tq', 'xfirst', 'blood', 'access', 'dispo', 'reassess', 'order', 'secondary'];
-    pri.forEach(function (k) { if (top3.length < 3 && teach.some(function (t) { return t.key === k; })) top3.push(TEACH[k][1]); });
-    G.harms.slice(0, 1).forEach(function (h) { if (top3.length < 3 && HARM_TEXT[h.id]) top3.push(HARM_TEXT[h.id]); });
-    core.forEach(function (c) { if (top3.length < 3) top3.push(c); });
+    var top3 = core;
 
     // show the most important teaching first and keep the panel readable
-    var order = ['arrest', 'control', 'tq', 'xfirst', 'blood', 'access', 'o2', 'txa', 'tq_time', 'dispo', 'surgeon', 'order', 'reassess', 'early2', 'secondary', 'cross', 'gas', 'blanket'];
+    var order = ['arrest', 'control', 'tq', 'xfirst', 'blood', 'access', 'o2', 'txa', 'tq_time', 'dispo', 'surgeon', 'order', 'reassess', 'early2', 'secondary', 'cross', 'gas'];
     teach.sort(function (a, b) {
       var ia = a.harm ? -1 : order.indexOf(a.key), ib = b.harm ? -1 : order.indexOf(b.key);
       return ia - ib;
@@ -875,6 +875,7 @@ window.CASES.case1 = (function () {
 
   // the equipment and orders added for the later cases, with the replies they get here
   var K = window.CaseKit(C, { he: 'he', him: 'him', his: 'his', kg: KG });
+  K.layers = layers;
   A.dispo_burn = function (G) { G.say('nurse', 'He has no burns. Where else could he go?'); };
   K.finish();
   /* Once the pulse is lost the case ends in a few seconds, whatever is ordered. */

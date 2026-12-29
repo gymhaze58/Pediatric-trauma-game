@@ -49,7 +49,7 @@ window.CASES.case2 = (function () {
 
   /* ------------------------------------------------------------------ setup */
   C.init = function (G) {
-    G.state = K.baseState({ temp: 36.9, o2: true, iv: true, swell: 0, cric: false, sheets: false, fluids: false, iced: false, analgesia: false });
+    G.state = K.baseState({ temp: 36.9, o2: true, iv: true, swell: 0, cric: false, sheets: false, fluids: false, bolusMl: 0, iced: false, analgesia: false });
     K.monitor(G);
     G.mon.setAlarmLimits({ rr: [10, 45] });
     vitals(G, 0); K.push(G); layers(G); animate(G);
@@ -95,7 +95,6 @@ window.CASES.case2 = (function () {
     K.cue(G, 'cannot', shut(s) && G.has('tube_failed') && s.swell > CLOSED + 5, 'anesthesia', 'I can\u2019t intubate and I can\u2019t ventilate her from above.');
     K.cue(G, 'smolder', !s.exposed && G.t > 100, 'nurse', 'Her top is still smoldering at the shoulder.');
     K.cue(G, 'nocheck', s.tube && !s.capno && G.t > G.when('tube') + 15, 'anesthesia', 'We still haven\u2019t proved this tube is in the right place.');
-    K.cue(G, 'cold', s.temp < 36.2 && !s.blanket, 'nurse', 'Her temperature is falling.');
 
     if (G.t - s.lastPush >= 0.5) { s.lastPush = G.t; K.push(G); layers(G); }
   };
@@ -106,7 +105,7 @@ window.CASES.case2 = (function () {
     if (s.exposed && !s.blanket) L.push('ov_ecg_leads.png');
     if (s.sheets) L.push('ov_burn_sheets.png');
     if (s.blanket) L.push('ov_blanket.png');
-    if (s.fluids) L.push('ov_fluid_saline.png');
+    if (s.fluids || s.bolusMl) L.push('ov_fluid_saline.png');
     if (s.tube) L.push('ov_ett.png');
     else if (s.cric) L.push('ov_cric.png');
     else if (s.intubating || G.t < (s.bagUntil || 0)) L.push('ov_bvm.png');
@@ -252,25 +251,44 @@ window.CASES.case2 = (function () {
     var s = G.state;
     G.mark('ice'); K.harmOnce(G, 'ice', 'Cooled the burns with ice', 10);
     s.iced = true;
-    G.say('nurse', 'Ice packs on. She is shivering and her temperature is falling fast.');
+    G.say('nurse', 'Ice packs on. She is shivering hard.');
   };
-  A.burn_fluids = A.crystalloid = function (G) {
+  A.crystalloid = function (G) {
+    var s = G.state;
+    if (K.needAccess(G)) return;
+    if (G.busy('cryst')) { G.say('nurse', 'A bolus is already running.'); return; }
+    G.choose('IV fluid bolus', 'She weighs 20 kg. What do you want to give?', [
+      '200 mL of warm crystalloid (10 mL/kg)',
+      '400 mL of warm crystalloid (20 mL/kg)',
+      'No bolus. Calculate burn fluids instead'
+    ]).then(function (i) {
+      if (i < 0) return;
+      if (i === 2) { A.burn_fluids(G); return; }
+      var ml = i ? 400 : 200;
+      s.bolusMl += ml; G.mark('bolus'); layers(G);
+      G.task('cryst', 'Bolus ' + ml + ' mL running', 20, function () { if (!s.arrest) G.say('nurse', 'The bolus is in.'); });
+      if (s.bolusMl <= 200) { G.say('nurse', '200 mL going in. Her hands are warm and her pressure is normal, so she doesn\u2019t look shocked to me.'); return; }
+      G.harm('bolus', 'Gave a large fluid bolus with no sign of shock', 5);
+      G.say('nurse', 'It\u2019s running. She has warm hands and a normal pressure, though. Extra fluid will make that airway swell faster.');
+      if (!secured(s)) s.swell += 8;
+    });
+  };
+  A.burn_fluids = function (G) {
     var s = G.state;
     if (s.fluids) { G.say('nurse', 'Burn fluids are already running by the formula.'); return; }
-    G.choose('Fluids for this burn', 'She weighs 20 kg with burns over ' + BURN + '% of her body. Which order?', [
-      '400 mL (20 mL/kg) as fast as it will go',
-      'Warm lactated Ringer\u2019s by formula: 900 mL over 24 hours, half in the first 8 hours, about 56 mL/hour',
-      '1200 mL in the first hour'
+    G.choose('Burn fluid calculation', 'She weighs 20 kg with partial-thickness burns over ' + BURN + '% of her body, less than an hour old. Which lactated Ringer\u2019s order is right?', [
+      '450 mL over 24 hours, half in the first 8 hours: about 28 mL/hour',
+      '900 mL over 24 hours, half in the first 8 hours: about 56 mL/hour',
+      '1800 mL over 24 hours, half in the first 8 hours: about 113 mL/hour'
     ]).then(function (i) {
       if (i < 0) return;
       if (i !== 1) {
-        G.mark('bolus'); G.harm('bolus', 'Gave a large fluid bolus with no sign of shock', i === 0 ? 5 : 10);
-        G.say('nurse', 'It\u2019s running. She has warm hands and a normal pressure, though. Extra fluid will make that airway swell faster.');
-        if (!secured(s)) s.swell += i === 0 ? 8 : 15;
+        G.mark('calc_wrong');
+        G.say('nurse', 'I make that ' + (i ? '6' : '1.5') + ' mL per kilo for each percent burned. The formula says 3 to 4. Can you work it out again before I start it?');
         return;
       }
       s.fluids = true; G.mark('fluids'); layers(G);
-      G.say('nurse', 'Warm lactated Ringer\u2019s running at 56 mL an hour. We\u2019ll adjust to her urine output.');
+      G.say('nurse', '3 mL times 20 kilos times ' + BURN + ' is 900 mL. Warm lactated Ringer\u2019s running at 56 mL an hour. We\u2019ll adjust to her urine output.');
     });
   };
   A.fentanyl = function (G) {
@@ -281,20 +299,24 @@ window.CASES.case2 = (function () {
   };
 
   /* ---------------------------------------------------------------------- tests */
-  A.cohb = function (G) {
-    K.test(G, 'cohb', 'Co-oximetry', 15, function () {
-      G.state.cohb = true;
-      return ['Co-oximetry', 'Carboxyhemoglobin 28%. True oxygen saturation is about 71% while the pulse oximeter reads ' + Math.round(G.state.v.spo2) + '%.', {}, function () { if (!G.answers.spo2) G.ask('spo2'); }];
-    });
+  C.gas = function (G) {
+    return { ph: secured(G.state) ? 7.29 : 7.25, co2: secured(G.state) ? 41 : 49, lact: 4.1, na: 138, k: 4.1, ca: 1.20, glu: 128, hb: 12.1,
+      note: 'PaO2 310 mmHg. A normal PaO2 does not rule out carbon monoxide. Raised lactate after smoke: think of cyanide too.' };
   };
-  A.gas = function (G) { K.test(G, 'gas', 'Blood gas with lactate', 25, function () { return ['Blood gas', 'pH 7.29, pCO2 ' + (secured(G.state) ? 41 : 49) + ', base excess \u22126, lactate 4.1 mmol/L, PaO2 310. A normal PaO2 does not rule out carbon monoxide. Raised lactate after smoke: think of cyanide too.']; }); };
+  C.cohb = function (G) {
+    G.state.cohb = true;
+    return {
+      text: 'carboxyhemoglobin 28%, methemoglobin 0.8%. True oxygen saturation is about 71% while the pulse oximeter reads ' + Math.round(G.state.v.spo2) + '%.',
+      after: function () { if (!G.answers.spo2) G.ask('spo2'); }
+    };
+  };
   A.cxr = function (G) { K.test(G, 'cxr', 'Portable chest X-ray', 20, function () { return ['Chest X-ray', (G.state.tube ? 'Tube tip 2 cm above the carina. ' : '') + 'Lungs clear for now. No pneumothorax or rib fractures. Early films are often normal after smoke inhalation.']; }); };
   A.fast = function (G) { K.test(G, 'fast', 'FAST scan', 15, function () { return ['FAST', 'No free fluid. No pericardial effusion. Lung sliding on both sides.']; }); };
 
   /* ---------------------------------------------------------------------- calls */
   A.burn_center = function (G) {
     if (!G.mark('burn_center')) { G.say('burn', 'We have a bed ready for her.'); return; }
-    G.say('burn', secured(G.state) ? 'We\u2019ll take her. Keep her warm, dry sheets only, and send the carboxyhemoglobin with her.' : 'We\u2019ll take her. With stridor she needs a tube before she goes anywhere.');
+    G.say('burn', secured(G.state) ? 'We\u2019ll take her. Dry sheets only, and send the carboxyhemoglobin with her.' : 'We\u2019ll take her. With stridor she needs a tube before she goes anywhere.');
   };
   A.anesthesia = function (G) { G.mark('anesthesia'); G.say('anesthesia', secured(G.state) ? 'I\u2019ll stay with the tube.' : 'I\u2019m at the head of the bed. I don\u2019t like that voice. Say when you want the tube.'); };
   A.surgeon = function (G) { G.mark('surgeon'); G.say('surgeon', 'No surgical bleeding that I can see. Sort out that airway first.'); };
@@ -350,6 +372,8 @@ window.CASES.case2 = (function () {
     var notes = [];
     if (H('tube_failed') && s.cric) notes.push('Intubation was tried after the airway had closed. The needle cricothyroidotomy rescued her.');
     if (H('setup_wrong')) notes.push('The first set-up chosen could not pass the swollen cords.');
+    if (H('calc_wrong')) notes.push('The first burn fluid rate you chose was wrong. 3 mL \u00d7 20 kg \u00d7 15% is 900 mL over 24 hours, half of it in the first 8 hours.');
+    if (s.bolusMl === 200) notes.push('She had one 10 mL/kg bolus. She had no signs of shock, so burn fluids by formula were enough.');
     if (H('confirm_wrong')) notes.push('Your first choice for confirming the tube was not capnography.');
     return K.score(G, {
       critical: [
@@ -358,11 +382,10 @@ window.CASES.case2 = (function () {
         { label: 'Airway secured', target: 'before it closes', t: secure, tiers: [[CLOSED - 5, 7], [Infinity, 3]], key: 'early' },
         { label: 'Video laryngoscope, cuffed 5.0, smaller tube ready', target: 'first attempt', t: H('setup_first') ? W('setup_first') : Infinity, tiers: [[Infinity, 5]], key: 'setup' },
         { label: 'Tube confirmed with capnography', target: 'at once', t: W('capno'), tiers: [[W('tube') + 20, 5], [Infinity, 3]], key: 'capno' },
-        { label: 'Carboxyhemoglobin by co-oximetry', target: 'before leaving', t: W('cohb'), tiers: [[Infinity, 4]], key: 'cohb' },
+        { label: 'Blood gas with co-oximetry', target: 'before leaving', t: W('cohb'), tiers: [[Infinity, 4]], key: 'cohb' },
         { label: 'Burning clothes and jewelry off', target: '3:00', t: W('expose'), tiers: [[180, 3], [Infinity, 2]], key: 'clothes' },
         { label: 'Burns covered with clean dry sheets', target: 'before leaving', t: W('sheets'), tiers: [[Infinity, 2]], key: 'sheets' },
-        { label: 'Kept warm', target: 'before leaving', t: W('blanket'), tiers: [[Infinity, 2]], key: 'blanket' },
-        { label: 'Burn fluids by formula', target: 'before leaving', t: W('fluids'), tiers: [[Infinity, 2]], key: 'fluids' },
+        { label: 'Burn fluids by formula', target: 'before leaving', t: W('fluids'), tiers: [[Infinity, 4]], key: 'fluids' },
         { label: 'IV analgesia', target: 'before leaving', t: W('fentanyl'), tiers: [[Infinity, 1]], key: 'analgesia' },
         { label: 'Burn center called', target: 'before leaving', t: W('burn_center'), tiers: [[Infinity, 2]], key: 'burn_center' }
       ],
@@ -380,8 +403,8 @@ window.CASES.case2 = (function () {
         o2: ['100% oxygen, whatever the pulse oximeter says', 'High-flow oxygen speeds the clearance of carbon monoxide. Do not wean it on a normal SpO2.'],
         cohb: ['Measure carboxyhemoglobin', 'A standard pulse oximeter cannot tell carboxyhemoglobin from oxyhemoglobin. After smoke in a closed space, send co-oximetry.'],
         clothes: ['Stop the burning', 'Take off smoldering clothes and jewelry early. They hold heat, and rings and bracelets become tight as tissue swells.'],
-        sheets: ['Cover burns with clean dry sheets', 'Dry sheets ease pain and hold heat. Wet or iced dressings chill a small child.'],
-        fluids: ['Burn fluids by formula', 'From about 15% body surface, start warm lactated Ringer\u2019s at 3 to 4 mL/kg for each percent burned over 24 hours, half in the first 8 hours, then follow the urine output.'],
+        sheets: ['Cover burns with clean dry sheets', 'Dry sheets ease pain and protect the burn. Do not use wet or iced dressings.'],
+        fluids: ['Burn fluids by formula', 'From about 15% body surface, start warm lactated Ringer\u2019s at 3 to 4 mL/kg for each percent burned over 24 hours, half in the first 8 hours. For her, 3 mL \u00d7 20 kg \u00d7 15 is 900 mL, or about 56 mL/hour to start. Then follow the urine output.'],
         analgesia: ['Treat the pain', 'Partial-thickness burns are very painful. Give small IV opioid doses early.'],
         burn_center: ['Call the burn center early', 'Burns of the face and airway in a child need a burn center. Call as soon as the airway is safe.'],
         dispo: ['Intensive care, then the burn center', 'She needs a secured airway, a ventilator and 100% oxygen. Nothing in this case needs a CT scan now.'],
@@ -390,7 +413,7 @@ window.CASES.case2 = (function () {
       harm: {
         o2_wean: 'SpO2 is falsely high in carbon monoxide poisoning. Her carboxyhemoglobin was 28%, so she needs 100% oxygen until it is cleared.',
         cric: 'The needle is the rescue for a child under 12 who can be neither intubated nor ventilated. While she still moves air, intubate from above.',
-        ice: 'Ice deepens the burn and causes hypothermia. Cover with clean dry sheets and keep the child warm.',
+        ice: 'Ice deepens the burn and chills a small child. Cover with clean dry sheets instead.',
         bolus: 'She had warm hands, a 2-second refill and a normal pressure. Extra fluid worsens airway and tissue swelling. Use the burn formula.',
         ct: 'No scan is worth losing an airway for. Secure it first, and only scan if the result will change what you do.',
         unsafe: 'An airway that is swelling will close on the way. Secure it before the child leaves the bay.'
@@ -399,7 +422,7 @@ window.CASES.case2 = (function () {
       core: [
         'Hoarseness, stridor and soot: call for the tube now, while it still fits.',
         'A normal SpO2 means nothing after smoke. Send co-oximetry and keep 100% oxygen on.',
-        'Cover burns with clean dry sheets, keep the child warm, and give fluid by formula, not by bolus.'
+        'Cover burns with clean dry sheets and work out her fluids by the burn formula.'
       ],
       outcome: H('arrest') ? 'Her airway swelled shut and she arrested at ' + K.fmt(s.arrestAt) + '.'
         : s.tube ? 'Intubated at ' + K.fmt(W('tube')) + ', before the airway closed. She left the bay with a heart rate of ' + Math.round(s.v.hr) + (H('cohb') ? ', on 100% oxygen for a carboxyhemoglobin of 28%.' : '. Nobody had measured her carboxyhemoglobin.')

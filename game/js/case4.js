@@ -76,8 +76,8 @@ window.CASES.case4 = (function () {
     v.gcs = Math.round(v.gcs); v.crt = Math.round(v.crt);
   }
   function bleedRate(s) {
-    var cold = 1 + 0.25 * Math.max(0, 35.8 - s.temp), thin = 1 + 0.12 * Math.min(2, Math.max(0, s.crystMl - 320) / 320);
-    return tbl(s.eff, BLEED) * cold * thin * (s.txa ? 0.8 : 1);
+    var thin = 1 + 0.12 * Math.min(2, Math.max(0, s.crystMl - 320) / 320);
+    return tbl(s.eff, BLEED) * thin * (s.txa ? 0.8 : 1);
   }
 
   C.tick = function (G, dt) {
@@ -110,7 +110,6 @@ window.CASES.case4 = (function () {
     K.cue(G, 'climb', dry && s.eff >= 28.5 && s.eff < 31.5, 'nurse', 'Her heart rate is ' + Math.round(v.hr) + ' and still climbing. The cuff says ' + cuff(G) + '.');
     K.cue(G, 'drop', s.eff >= FALLING, 'nurse', 'Her pressure is dropping! I can hardly feel a pulse at her wrist.');
     K.cue(G, 'slow', s.eff >= FAILING, 'nurse', 'Her heart rate is falling and she isn\u2019t answering me!');
-    K.cue(G, 'cold', s.exposed && !s.blanket && s.temp < 35.4, 'nurse', 'She\u2019s lying here uncovered and she feels cold.');
     K.cue(G, 'pink', s.bloodDone > 0 && s.eff < 19, 'patient', 'I want my mommy.');
     if (s.cues.pink) K.cue(G, 'creep', s.eff > 21, 'nurse', 'Her heart rate is creeping up again.');
 
@@ -390,11 +389,9 @@ window.CASES.case4 = (function () {
       return ['FAST', 'Free fluid in the right upper quadrant: a dark stripe between the liver and the right kidney. No pericardial effusion. Lung sliding on both sides.'];
     });
   };
-  A.gas = function (G) {
-    K.test(G, 'gas', 'Blood gas with lactate', 25, function () {
-      var d = Math.max(10, G.state.deficit);                      // follows the loss, not the effect of saline
-      return ['Blood gas', 'pH ' + (7.4 - (d - 10) * 0.008).toFixed(2) + ', pCO2 31, base excess \u2212' + ((d - 8) * 0.6).toFixed(0) + ', lactate ' + (2 + (d - 10) * 0.25).toFixed(1) + ' mmol/L, Hb 10.6 g/dL. An early hemoglobin does not show how much has been lost.'];
-    });
+  C.gas = function (G) {
+    var d = Math.max(10, G.state.deficit);                      // follows the loss, not the effect of saline
+    return { ph: 7.4 - (d - 10) * 0.008, co2: 31, lact: 2 + (d - 10) * 0.25, na: 138, k: 4.0, ca: 1.14, glu: 128, hb: 10.6, note: 'An early hemoglobin does not show how much has been lost.' };
   };
   A.cbc = function (G) { K.test(G, 'cbc', 'CBC and coagulation', 40, function () { return ['CBC and coagulation', 'Hb 10.2 g/dL, platelets 230, INR 1.4, fibrinogen 170 mg/dL.']; }); };
   A.cxr = function (G) { K.test(G, 'cxr', 'Portable chest X-ray', 20, function () { return ['Chest X-ray', 'Clear lungs. No pneumothorax, hemothorax or rib fractures.']; }); };
@@ -403,7 +400,7 @@ window.CASES.case4 = (function () {
   /* ---------------------------------------------------------------------- calls */
   A.surgeon = function (G) {
     var s = G.state, first = G.mark('surgeon');
-    if (s.fluidSeen) G.say('surgeon', 'Free fluid and a heart rate like that? I\u2019m opening an operating room now. Keep her warm and keep the blood going.');
+    if (s.fluidSeen) G.say('surgeon', 'Free fluid and a heart rate like that? I\u2019m opening an operating room now. Keep the blood going.');
     else G.say('surgeon', first ? 'On my way down. Tell me her heart rate and perfusion, and what the ultrasound shows.' : 'I\u2019m here. What does the ultrasound show?');
   };
   A.neurosurgeon = function (G) {
@@ -449,7 +446,7 @@ window.CASES.case4 = (function () {
     },
     after_bolus: {
       stem: function (G, debrief) {
-        if (debrief) return 'After one bolus the heart rate is still 170. What next?';
+        if (debrief) return G.state.crystN ? 'After one bolus the heart rate is still 170. What next?' : 'Now picture another child. A bleeding 4-year-old had one saline bolus in the ambulance, and the heart rate is still 170. What next?';
         var v = G.state.v;
         return 'The bolus is in. The heart rate is ' + Math.round(v.hr) + ' and capillary refill is ' + v.crt + ' seconds. What next?';
       },
@@ -470,20 +467,18 @@ window.CASES.case4 = (function () {
     if (H('iv_try')) notes.push('A third IV attempt was ordered after two had failed. It took 20 seconds and failed too.');
     if (s.crystN && !s.crystOk) notes.push('The first crystalloid bolus was the wrong size. For 16 kg, 10 to 20 mL/kg is 160 to 320 mL.');
     if (s.crystN > 1) notes.push('She had ' + s.crystN + ' crystalloid boluses. One is the limit before blood.');
-    if (!s.crystN && H('blood')) notes.push('You went straight to blood without crystalloid. That is accepted here.');
     if (H('txa_adult')) notes.push('The adult dose of tranexamic acid was ordered first. The nurse caught it.');
     if (H('dispo_or') && !H('surgeon')) notes.push('She was sent to the operating room without a call to the surgeon.');
     return K.score(G, {
       critical: [
         { label: 'Said she is in shock at a normal pressure', target: '1:15', t: stated && said.correct ? said.t : Infinity, tiers: [[75, 8], [120, 5], [Infinity, 2]], key: 'recognize' },
-        { label: 'Access: IO in the tibia', target: '1:30', t: W('access'), tiers: [[90, 8], [120, 5], [Infinity, 2]], key: 'access' },
-        { label: 'Only one crystalloid bolus, 160 to 320 mL, or straight to blood', target: '2:30', t: bolus, tiers: [[150, 4], [Infinity, 3]], key: 'bolus' },
-        { label: 'Blood 160 mL (10 mL/kg)', target: '2:45', t: blood, tiers: [[165, 9], [205, 6], [Infinity, 3]], key: 'blood' },
+        { label: 'Access: IO in the tibia', target: '1:30', t: W('access'), tiers: [[90, 9], [120, 6], [Infinity, 2]], key: 'access' },
+        { id: 'volume', label: s.crystN ? 'Only one crystalloid bolus, 160 to 320 mL' : 'Volume started', target: '2:30', t: bolus, tiers: [[150, 4], [Infinity, 3]], key: s.crystN ? 'bolus' : 'blood' },
+        { label: 'Blood 160 mL (10 mL/kg)', target: '2:45', t: blood, tiers: [[165, 11], [205, 7], [Infinity, 4]], key: 'blood' },
         { label: 'Massive transfusion protocol', target: 'before leaving', t: W('mtp'), tiers: [[Infinity, 3]], key: 'mtp' },
         { label: 'Tranexamic acid 240 mg', target: 'before leaving', t: W('txa'), tiers: [[Infinity, 3]], key: 'txa' },
         { label: 'FAST scan', target: '3:00', t: W('fast'), tiers: [[180, 4], [Infinity, 2]], key: 'fast' },
         { label: 'Surgeon called', target: '3:00', t: W('surgeon'), tiers: [[180, 3], [Infinity, 2]], key: 'surgeon' },
-        { label: 'Kept warm', target: 'before leaving', t: W('blanket'), tiers: [[Infinity, 3]], key: 'blanket' }
       ],
       stop: { ok: call <= Math.max(next, W('circ') + 30) && call < Infinity && (H('cryst') || H('blood')), note: 'You moved on through the survey before treating what the circulation showed.' },
       treated: blood,
@@ -497,12 +492,11 @@ window.CASES.case4 = (function () {
         recognize: ['Shock with a normal blood pressure is still shock', 'Heart rate 168, a 5-second refill, mottled skin, a narrow pulse pressure and a quiet child. Say \u201cshock\u201d aloud as soon as you have felt her hands. Do not wait for the pressure to fall.'],
         access: ['After two failed IV attempts, go to IO', 'An intraosseous needle in the tibia takes seconds and takes fluid, blood and drugs. In a shocked child, aim for access within 90 seconds.'],
         bolus: ['One crystalloid bolus, 10 to 20 mL/kg', 'For 16 kg that is 160 to 320 mL, warmed. Then reassess. If she has not settled, the next thing in the line is blood.'],
-        blood: ['Give blood early', 'Give 10 mL/kg, 160 mL for this child, as soon as one bolus has not settled the heart rate. Repeat it while she bleeds. The pediatric consensus puts blood products ahead of more crystalloid.'],
+        blood: ['Give blood early', 'Give 10 mL/kg, 160 mL for this child, ' + (s.crystN ? 'as soon as one bolus has not settled the heart rate. Repeat it while she bleeds. The pediatric consensus puts blood products ahead of more crystalloid.' : 'as soon as there is a line. Reassess, and repeat it while she bleeds.')],
         mtp: ['Activate the massive transfusion protocol', 'A child bleeding inside will need more than one unit. The protocol brings red cells, plasma and platelets together.'],
         txa: ['Tranexamic acid within 3 hours', 'Consider it early in hemorrhagic shock. No pediatric dose is established. This game uses 15 mg/kg, maximum 1 g: 240 mg for 16 kg.'],
         fast: ['FAST finds the source at the bedside', 'In a child too unstable for CT, free fluid on FAST points to the abdomen and to the operating room. A negative scan would not rule bleeding out.'],
         surgeon: ['Call the surgeon early', 'Blood buys time. Only surgery stops this bleeding, so call as soon as you see shock with an abdominal injury.'],
-        blanket: ['Keep the child warm', 'She arrived at 35.8 \u00b0C. Cold blood clots poorly. Cover her between examinations and warm every fluid.'],
         dispo: ['The operating room, not the scanner', 'A child in shock with free fluid in the abdomen goes to the operating room with blood running.'],
         cross: ['Tell the blood bank', 'Send a type and crossmatch with the first blood drawn, so that crossmatched units follow the emergency ones.'],
         gas: ['Lactate and base excess show hidden shock', 'They track how deep the shock is while the pressure and the early hemoglobin still look normal.'],
@@ -518,11 +512,11 @@ window.CASES.case4 = (function () {
         ct_steady: 'She looked better only because blood was running in. With shock on arrival and free fluid in the abdomen, the next step is the operating room.',
         picu: 'Intensive care cannot stop bleeding inside the abdomen. She needs the operating room first.'
       },
-      priority: ['recognize', 'blood', 'access', 'stop', 'bolus', 'fast', 'surgeon', 'mtp', 'blanket', 'txa'],
+      priority: ['recognize', 'blood', 'access', 'stop', 'bolus', 'fast', 'surgeon', 'mtp', 'txa'],
       core: [
         'Hypotension is late in children. Heart rate, refill, skin and mental state tell you about shock first.',
         'Two failed IV attempts in a shocked child: go to IO.',
-        'One crystalloid bolus at most, then blood at 10 mL/kg, and the operating room instead of the scanner.'
+        (s.crystN ? 'One crystalloid bolus at most, then blood at 10 mL/kg,' : 'Give blood early, at 10 mL/kg,') + ' and choose the operating room instead of the scanner.'
       ],
       outcome: H('arrest') ? 'She bled into her abdomen and arrested at ' + K.fmt(s.arrestAt) + '.'
         : !s.bloodN ? 'She had no blood. She left the bay still in shock, with a heart rate of ' + Math.round(s.v.hr) + ' and a blood pressure of ' + Math.round(s.v.sbp) + '/' + Math.round(s.v.dbp) + '.'

@@ -47,8 +47,7 @@ window.TIERS.case1 = (function () {
       row('blood', 'Blood 10 mL/kg', '3:00', W('blood'), [[s.crystBoluses >= 2 ? -1 : 180, 8], [ever, 6]]),
       row('txa', 'Tranexamic acid', 'before leaving', W('txa'), [[ever, 3]]),
       row('cross', 'Type and crossmatch', 'before leaving', W('cross'), [[ever, 2]]),
-      row('surgeon', 'Surgeon called', 'before leaving', W('surgeon'), [[ever, 2]]),
-      row('blanket', 'Warm blanket', 'before leaving', W('blanket'), [[ever, 1]])
+      row('surgeon', 'Surgeon called', 'before leaving', W('surgeon'), [[ever, 2]])
     ].filter(Boolean);
   }
 
@@ -93,7 +92,8 @@ window.TIERS.case1 = (function () {
       }
     },
     questions: { tq_site: { keep: [0, 1, 2] }, after_bolus: 'skip', txa: 'skip' },
-    harm: { ct: 15, airway_early: 10 },
+    choices: { 'Crystalloid bolus': { auto: 0 } },          // 300 mL, 10 mL/kg
+    harm: { ct: 15, airway_early: 10, cryst: 5 },
     // The team writes the tourniquet time. The tray calls the case's own tourniquet action directly, so this
     // watches for the tourniquet in the picture, and speaks after the case has said it is on.
     show: function (G, files) {
@@ -106,11 +106,11 @@ window.TIERS.case1 = (function () {
     },
     score: function (G, q, K) {
       return rubric(G, K, {
-        points: { control: 10, tq: 12, o2: 4, access: 6, blood: 8, surgeon: 3, blanket: 2 },
+        points: { control: 10, tq: 12, o2: 4, access: 7, blood: 8, surgeon: 4 },
         adjuncts: [[toOr(G), 10, 'dispo']],
         questions: { tq_site: 10 },
         teach: { blood: ['Give blood early', 'A child in shock from blood loss needs blood. Give 10 mL/kg through a warmer, then check for signs of shock again.'] },
-        core: ['A child in shock from blood loss needs blood. Give it warm, 10 mL/kg at a time.']
+        core: ['A child in shock from blood loss needs blood. Give 10 mL/kg at a time.']
       });
     }
   };
@@ -121,11 +121,11 @@ window.TIERS.case1 = (function () {
     find: { id: 'sec_larm', label: 'Checked the hand below the tourniquet' },
     score: function (G, q, K) {
       return rubric(G, K, {
-        points: { control: 7, tq: 9, tq_time: 2, o2: 3, access: 5, blood: 8, txa: 3, cross: 2, surgeon: 4, blanket: 2 },
+        points: { control: 7, tq: 9, tq_time: 2, o2: 3, access: 6, blood: 9, txa: 3, cross: 2, surgeon: 4 },
         adjuncts: [[toOr(G), 6, 'dispo'], [G.has('gas'), 2, 'gas'], [G.has('fast') || G.has('cxr'), 2, null]],
         questions: { tq_site: 5, after_bolus: 5 },
-        teach: { blood: ['Blood, not more saline', 'For a child over 20 kg, one crystalloid bolus is acceptable. If the child is still not stable, give blood at 10 mL/kg. The pediatric consensus is to prioritize blood products over crystalloid.'] },
-        core: ['One crystalloid bolus at most, then blood at 10 mL/kg. Give tranexamic acid within 3 hours.']
+        teach: { blood: G.C.bloodTeach(G.state.crystBoluses) },
+        core: [G.C.bloodCore(G.state.crystBoluses)]
       });
     }
   };

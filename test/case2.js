@@ -16,7 +16,7 @@ const plays = {
     await t.adv(17); await t.page.waitForTimeout(300); await t.shot('confirm'); await t.pick('Capnography');
     await t.vit('tubed'); await t.adv(3); await t.act('airway'); await t.adv(2); await t.act('breathing'); await t.adv(3); await t.act('circ'); await t.adv(3); await t.act('disability');
     await t.adv(3); await t.drag('expose', 'shears', 640, 480); await t.act('cohb'); await t.adv(3); await t.drop('burn_sheet', 'chest'); await t.page.waitForTimeout(600); await t.shot('sheets');
-    await t.act('fentanyl'); await t.drop('lr_bag', 'pole'); await t.pick('by formula'); await t.act('burn_center'); await t.act('gas'); await t.act('cxr');
+    await t.act('fentanyl'); await t.drop('lr_bag', 'pole'); await t.pick('No bolus'); await t.page.waitForTimeout(50); await t.pick('900 mL'); await t.act('burn_center'); await t.act('gas'); await t.act('cxr');
     await t.adv(12); await t.answer('reads carboxyhemoglobin'); await t.act('temp');
     for (const a of ['sample', 'sec_head', 'sec_neck', 'sec_chest', 'sec_abdo', 'sec_pelvis', 'sec_legs', 'sec_larm', 'sec_rarm', 'fluorescein', 'back']) { await t.adv(5); await t.act(a); }
     await t.drop('blanket', 'abdomen'); await t.adv(15); await t.page.waitForTimeout(700); await t.shot('treated'); await t.vit('treated');
