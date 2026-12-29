@@ -3,6 +3,8 @@
  * with the Tower of Rush University Medical Center in front. No image or font files are used.
  *   FrontScreen.title(onStart)     the title with its Start button
  *   FrontScreen.menu(options)      the numbered case list (game.js supplies the cases and what the buttons do)
+ *   FrontScreen.player(options)    asks for a username before the first case
+ *   FrontScreen.scores(options)    the high scores, one tab per case and one for all cases together
  *   FrontScreen.hide()             into a case: the drawing stops as well */
 (function () {
   'use strict';
@@ -310,7 +312,7 @@
   }
 
   /* ------------------------------------------------------------ the case menu
-   * o: { cases: [{ id, number, who, line, thumb, grade }], onPick(caseId), buttons: [{ label, fn }] }
+   * o: { cases: [{ id, number, who, line, thumb, grade }], onPick(caseId), buttons: [{ label, fn }], player: { name, buttons } or null }
    * Clicking a case starts it. */
   var GRADE = { A: '#7df0a8', B: '#7df0a8', C: '#ffd062', D: '#ff8a7a', F: '#ff8a7a' };
   function menu(o) {
@@ -332,13 +334,73 @@
     var foot = el('div', 'fs-foot');
     o.buttons.forEach(function (x) { var b = button('fs-btn' + (x.main ? ' main' : ''), x.fn); b.appendChild(px(x.label, 3, '#fff6ee')); foot.appendChild(b); });
     box.appendChild(foot); ui.appendChild(box);
+    if (o.player) {
+      var who = el('div', 'fs-panel fs-player'); who.appendChild(px('Player', 3, '#f4b9b4')); who.appendChild(px(o.player.name, 6, '#ffe98f'));
+      o.player.buttons.forEach(function (x) { var b = button('fs-btn' + (x.main ? ' main' : ''), x.fn); b.appendChild(px(x.label, 3, '#fff6ee')); who.appendChild(b); });
+      ui.appendChild(who);
+    }
+  }
+
+  /* ------------------------------------------------------------ the username
+   * o: { value, max, check(name) -> problem or '', taken(name) -> bool, onDone(name), onBack() } */
+  function player(o) {
+    show('fs-on-player', 1); go = null;
+    var box = el('form', 'fs-panel fs-ask'), h = el('h1'), agreed = null; h.appendChild(px('Choose a username', 6, '#ffe98f')); box.appendChild(h);
+    var a = el('p'); a.appendChild(px('It does not have to be your real name. Everyone who plays can see it on the high scores.', 3, '#f4b9b4', 60)); box.appendChild(a);
+    var input = el('input', 'fs-input'); input.type = 'text'; input.id = 'playerName'; input.name = 'player-name'; input.maxLength = o.max; input.autocomplete = 'off'; input.spellcheck = false; input.value = o.value || ''; input.setAttribute('aria-label', 'Username'); input.setAttribute('aria-describedby', 'playerNote'); box.appendChild(input);
+    var note = el('div', 'fs-note'); note.id = 'playerNote'; note.setAttribute('role', 'status'); box.appendChild(note);
+    function say(text, color) { note.textContent = ''; note.appendChild(px(text, 3, color, 60)); }
+    function hint() { say('Up to ' + o.max + ' letters or numbers. Use the same name each time to keep your scores together.', '#d9c4ea'); }
+    hint();
+    var foot = el('div', 'fs-foot'), ok = el('button', 'fs-btn main'); ok.type = 'submit'; ok.appendChild(px('Continue', 4, '#fff6ee')); foot.appendChild(ok);
+    var back = button('fs-btn', o.onBack); back.appendChild(px('Back', 4, '#fff6ee')); foot.appendChild(back); box.appendChild(foot);
+    input.addEventListener('input', function () { agreed = null; hint(); });
+    box.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var bad = o.check(input.value); if (bad) { say(bad, '#ff8a7a'); input.focus(); return; }
+      if (o.taken(input.value) && agreed !== input.value) { agreed = input.value; say('That name is already on the high scores. If it is yours, press Continue again. If not, choose another.', '#ffd062'); return; }
+      o.onDone(input.value);
+    });
+    ui.appendChild(box); input.focus(); input.select();
+  }
+
+  /* ------------------------------------------------------------ the high scores
+   * o: { tabs: [{ id, label, line }], tab, load() -> promise, rows(id) -> ranked rows, buttons } */
+  var SHOWN = 10;
+  function scores(o) {
+    show('fs-on-scores', 1); go = null;
+    var box = el('div', 'fs-panel fs-board'), h = el('h1'), at = o.tab, state = 'wait'; h.appendChild(px('High scores', 6, '#ffe98f')); box.appendChild(h);
+    var tabs = el('div', 'fs-tabs'), body = el('div', 'fs-rows'); body.setAttribute('aria-live', 'polite');
+    o.tabs.forEach(function (t) { var b = button('fs-btn', function () { at = t.id; draw(); }); b.dataset.tab = t.id; b.appendChild(px(t.label, 3, '#fff6ee')); tabs.appendChild(b); });
+    function cell(tr, tag, text, k, color) { var c = el(tag); if (text !== '') c.appendChild(px(text, k, color)); tr.appendChild(c); }
+    function draw() {
+      Array.prototype.forEach.call(tabs.children, function (b) { var here = b.dataset.tab === at; b.classList.toggle('main', here); b.setAttribute('aria-pressed', here); });
+      body.textContent = '';
+      var tab = o.tabs.filter(function (t) { return t.id === at; })[0], all = at === 'all', line = el('p'); line.appendChild(px(tab.line, 3, '#f4b9b4', 66)); body.appendChild(line);
+      if (state !== 'ok') { var w = el('p', 'fs-empty'); w.appendChild(px(state === 'wait' ? 'Loading scores...' : 'The high scores cannot be reached right now. Your results are kept and sent later.', 4, '#d9c4ea', 48)); body.appendChild(w); return; }
+      var list = o.rows(at), top = list.slice(0, SHOWN), mine = list.filter(function (r) { return r.me; })[0];
+      if (!list.length) { var n = el('p', 'fs-empty'); n.appendChild(px('No scores yet. Be the first.', 4, '#d9c4ea')); body.appendChild(n); return; }
+      if (mine && top.indexOf(mine) < 0) top.push(mine);                     // the player always sees where they stand
+      var tb = el('table'), hr = el('tr');
+      ['Rank', 'Player'].concat(all ? ['Cases'] : [], ['Score', 'Grade']).forEach(function (t) { cell(hr, 'th', t, 3, '#b9a3d2'); }); tb.appendChild(hr);
+      top.forEach(function (r) {
+        var tr = el('tr', r.me ? 'me' : ''), c = r.me ? '#ffe98f' : '#fff6ee';
+        cell(tr, 'td', String(r.rank), 4, c); cell(tr, 'td', r.name, 4, c); if (all) cell(tr, 'td', r.cases + '/' + (o.tabs.length - 1), 4, c);
+        cell(tr, 'td', String(r.score), 4, c); cell(tr, 'td', r.grade || '-', 4, GRADE[r.grade] || '#b9a3d2'); tb.appendChild(tr);
+      });
+      body.appendChild(tb);
+    }
+    box.appendChild(tabs); box.appendChild(body);
+    var foot = el('div', 'fs-foot'); o.buttons.forEach(function (x) { var b = button('fs-btn' + (x.main ? ' main' : ''), x.fn); b.appendChild(px(x.label, 3, '#fff6ee')); foot.appendChild(b); }); box.appendChild(foot);
+    ui.appendChild(box); draw();
+    o.load().then(function () { state = 'ok'; }, function () { state = 'fail'; }).then(function () { if (box.isConnected) draw(); });
   }
   window.addEventListener('keydown', function (ev) {
     if (root.hidden || !document.querySelector('#modal').hidden) return;
     if (go && (ev.code === 'Enter' || ev.code === 'Space' || ev.code === 'NumpadEnter')) { ev.preventDefault(); if (!ev.repeat) go(); return; }
     var step = ev.code === 'ArrowDown' ? 1 : ev.code === 'ArrowUp' ? -1 : 0;
-    if (step && !go) { var all = Array.prototype.slice.call(ui.querySelectorAll('.fs-case')), at = all.indexOf(document.activeElement); ev.preventDefault(); all[at < 0 ? (step > 0 ? 0 : all.length - 1) : (at + step + all.length) % all.length].focus(); }
+    if (step && !go && ui.querySelector('.fs-case')) { var all = Array.prototype.slice.call(ui.querySelectorAll('.fs-case')), at = all.indexOf(document.activeElement); ev.preventDefault(); all[at < 0 ? (step > 0 ? 0 : all.length - 1) : (at + step + all.length) % all.length].focus(); }
   });
 
-  window.FrontScreen = { title: title, menu: menu, hide: function () { showing = false; root.hidden = true; ui.textContent = ''; go = null; }, shown: function () { return showing; } };
+  window.FrontScreen = { title: title, menu: menu, player: player, scores: scores, hide: function () { showing = false; root.hidden = true; ui.textContent = ''; go = null; }, shown: function () { return showing; } };
 })();

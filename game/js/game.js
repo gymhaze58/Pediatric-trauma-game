@@ -14,7 +14,7 @@
 (function () {
   'use strict';
 
-  var CASES = window.CASES;
+  var CASES = window.CASES, Scores = window.Scores;
   var ORDER = Object.keys(CASES).sort();
   var M = null, C = null;      // pictures and case file of the patient now in the bay
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -496,10 +496,51 @@
         return { id: id, number: i + 1, who: CASES[id].subtitle, line: CASES[id].boardLine, thumb: 'assets/thumb_' + id + '.jpg', grade: got && got.grade };
       }),
       onPick: loadCase,
-      buttons: btns
+      buttons: btns,
+      player: Scores.on() ? { name: Scores.name(), buttons: [{ label: 'High scores', main: true, fn: function () { showScores('all'); } }, { label: 'Change player', fn: askPlayer }] } : null
     });
   }
-  function showTitle() { window.FrontScreen.title(showMenu); }
+  function showTitle() { window.FrontScreen.title(function () { if (Scores.on() && !Scores.name()) askPlayer(); else showMenu(); }); }
+
+  /* ---------------------------------------------- username and high scores (js/scores.js); off when no address is set */
+  function askPlayer() {
+    var old = Scores.name();
+    Scores.load().catch(function () { /* only used to warn that a name is taken */ });
+    window.FrontScreen.player({
+      value: old, max: Scores.MAX, check: Scores.check,
+      taken: function (n) { return Scores.tidy(n) !== old && Scores.taken(n); },
+      onDone: function (n) {
+        if (Scores.tidy(n) !== old) { session = {}; saveSession(); }           // the grades in the menu belong to one player
+        Scores.setName(n); showMenu();
+      },
+      onBack: old ? showMenu : showTitle
+    });
+  }
+  function showScores(tab) {
+    G.userPaused = false; $('#pauseVeil').hidden = true; waiting = []; closeModal();
+    var latest = null;
+    window.FrontScreen.scores({
+      tab: tab,
+      tabs: [{ id: 'all', label: 'All cases', line: 'Best score in each case, added up. ' + ORDER.length * 100 + ' is perfect. The grade appears once all ' + ORDER.length + ' cases are played.' }].concat(ORDER.map(function (id, i) {
+        return { id: id, label: 'Case ' + (i + 1), line: CASES[id].subtitle + '. Best score of each player, out of 100.' };
+      })),
+      load: function () { return Scores.load().then(function (b) { latest = b; }); },
+      rows: function (id) { return Scores.rows(latest, id); },
+      buttons: [{ label: 'Case menu', main: true, fn: showMenu }]
+    });
+  }
+  /** Send a finished case to the high scores. Leaves a line for the feedback screen, filled in when the answer comes. */
+  function record(S) {
+    G.scoreLine = null;
+    if (!Scores.on()) return;
+    var id = C.id, pts = Scores.counted(S), line = G.scoreLine = el('p', 'hs-line', 'Saving to the high scores\u2026');
+    Scores.submit(id, S).then(function (b) {
+      var me = Scores.rows(b, id).filter(function (r) { return r.me; })[0], all = Scores.rows(b, id).length;
+      if (!me) { line.textContent = 'The high scores could not be reached. This result is kept and sent later.'; return; }
+      line.textContent = 'High scores: ' + pts + ' points saved for ' + me.name + (S.capped && pts < S.total ? ' (an arrest caps it at ' + pts + ')' : '') + '. ' +
+        (me.score > pts ? 'Your best here is still ' + me.score + ', rank ' : 'That is your best here, rank ') + me.rank + ' of ' + all + '.';
+    });
+  }
 
   function showSummary() {
     openModal(true);
@@ -638,6 +679,7 @@
       missed: (S.missed || S.teach).filter(function (t) { return !t.harm; }).map(function (t) { return { key: t.key, title: t.title, text: t.text }; })
     };
     saveSession();
+    record(S);
 
     openModal(true); card.className = 'wide debrief';
     card.appendChild(el('div', 'eyebrow', C.tag));
@@ -679,6 +721,7 @@
     var right = el('div');
     right.appendChild(el('div', 'eyebrow', C.tag + ' · feedback'));
     right.appendChild(el('p', 'fb-outcome', S.outcome));
+    if (G.scoreLine) right.appendChild(G.scoreLine);
     var bars = el('div', 'bars');
     S.parts.forEach(function (p) {
       bars.appendChild(el('div', null, p.name));
@@ -728,6 +771,7 @@
     card.appendChild(cols);
     card.appendChild(el('p', 'src', C.sources));
     var btns = [{ label: 'Next patient', cls: 'primary', fn: showMenu }, { label: 'Session summary', fn: showSummary }, { label: 'Play this case again', fn: function () { loadCase(C.id); } }];
+    if (Scores.on()) btns.splice(1, 0, { label: 'High scores', fn: function () { showScores(C.id); } });
     card.appendChild(actions(btns));
   }
 
